@@ -18,6 +18,7 @@ import {
   createInterview,
   getInterview,
 } from "@/lib/mock-interview-store";
+import { runAiTask } from "@/lib/ai-gateway";
 import { limitAi, limitInterview } from "@/lib/rate-limit";
 import { requireUserId } from "@/lib/session";
 
@@ -64,13 +65,18 @@ export async function startInterviewAction(
     const setup = parseSetup({ ...input, role, company, jobDescription });
     await limitInterview(userId);
 
-    const first = await generateInterviewerTurn(setup, []);
-    const interviewId = await createInterview(userId, setup, {
-      role: "interviewer",
-      content: first.message,
-      kind: first.kind,
-      at: new Date(),
-    });
+    const interviewId = await runAiTask(
+      { userId, feature: "interview", quota: "interview" },
+      async () => {
+        const first = await generateInterviewerTurn(setup, []);
+        return createInterview(userId, setup, {
+          role: "interviewer",
+          content: first.message,
+          kind: first.kind,
+          at: new Date(),
+        });
+      }
+    );
     return { ok: true, interviewId };
   } catch (error) {
     return { ok: false, error: userMessage(error, "Could not start the interview. Try again.") };
@@ -113,7 +119,10 @@ export async function answerInterviewAction(
     }
 
     // Saved together after the reply exists, so a failed reply can just be resent.
-    const next = await generateInterviewerTurn(interview.setup, transcript);
+    // Answers don't count toward the daily limit; starting an interview does.
+    const next = await runAiTask({ userId, feature: "interview" }, () =>
+      generateInterviewerTurn(interview.setup, transcript)
+    );
     const reply: InterviewMessage = {
       role: "interviewer",
       content: next.message,
@@ -158,7 +167,9 @@ export async function finishInterviewAction(
     }
 
     await limitAi(userId);
-    const scorecard = await generateScorecard(interview.setup, interview.messages);
+    const scorecard = await runAiTask({ userId, feature: "interview" }, () =>
+      generateScorecard(interview.setup, interview.messages)
+    );
     await completeInterview(userId, interviewId, scorecard);
     return { ok: true };
   } catch (error) {

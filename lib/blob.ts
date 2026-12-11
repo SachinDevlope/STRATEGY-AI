@@ -1,4 +1,4 @@
-import { del, get, head } from "@vercel/blob";
+import { del, get, head, list } from "@vercel/blob";
 
 // Private store: reads must go through a route that checks the session.
 const ACCESS = "private" as const;
@@ -22,4 +22,23 @@ export async function getUploadedPdfBytes(pathname: string): Promise<Uint8Array 
 /** Streams a stored upload. Caller must check the session first. */
 export async function getUploadedPdf(pathname: string) {
   return get(pathname, { access: ACCESS });
+}
+
+/** Every stored file under `prefix`, following pagination. */
+export async function listBlobs(prefix: string) {
+  const found: { pathname: string; uploadedAt: Date; size: number }[] = [];
+  let cursor: string | undefined;
+  do {
+    const page = await list({ prefix, cursor, limit: 1000 });
+    found.push(...page.blobs.map(({ pathname, uploadedAt, size }) => ({ pathname, uploadedAt, size })));
+    cursor = page.hasMore ? page.cursor : undefined;
+  } while (cursor);
+  return found;
+}
+
+/** Deletes in batches; the API takes many pathnames per call. */
+export async function deleteBlobs(pathnames: string[]) {
+  for (let i = 0; i < pathnames.length; i += 100) {
+    await del(pathnames.slice(i, i + 100));
+  }
 }

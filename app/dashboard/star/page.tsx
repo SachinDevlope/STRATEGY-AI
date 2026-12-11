@@ -3,6 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import StarBuilder, { type StarBuilderInitial } from "@/components/StarBuilder";
 import { BadgePair } from "@/components/landing/ui";
+import DailyLimitNote from "@/components/DailyLimitNote";
 import { currentUserId } from "@/lib/session";
 import { getStarStory, listStarStories } from "@/lib/star-store";
 
@@ -48,6 +49,7 @@ export default async function StarBuilderPage({
             Turn rough notes into a clear Situation, Task, Action and Result answer, ready for
             any &ldquo;Tell me about a time when…&rdquo; question.
           </p>
+          <DailyLimitNote userId={userId} feature="star" />
           {source && (
             <p className="text-body-sm text-primary-container bg-mint border border-mint-line rounded-lg px-4 py-3 flex items-start gap-2">
               <span aria-hidden className="material-symbols-outlined text-[18px] mt-px">edit_note</span>

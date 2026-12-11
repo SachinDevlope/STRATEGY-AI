@@ -93,6 +93,13 @@ export default function UserMenu({
             />
           ))}
 
+          <MenuLink
+            href="/dashboard/account"
+            icon="manage_accounts"
+            label="Account & plan"
+            current={pathname.startsWith("/dashboard/account")}
+          />
+
           <form action={signOutAction} className="border-t border-outline-variant mt-1.5 pt-1.5">
             <button
               type="submit"

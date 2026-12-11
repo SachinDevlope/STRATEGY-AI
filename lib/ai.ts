@@ -1,5 +1,6 @@
 import Groq from "groq-sdk";
 import { z } from "zod";
+import { beforeAiCall, promptVersion, recordAiCall } from "@/lib/ai-gateway";
 
 /** All generation goes through Groq (GROQ_API_KEY). Override the model with GROQ_MODEL. */
 const MODEL = process.env.GROQ_MODEL || "openai/gpt-oss-120b";
@@ -16,14 +17,31 @@ function groq(): Groq {
   return client;
 }
 
+const TRANSCRIPTION_MODEL = "whisper-large-v3-turbo";
+
 /** Speech to text with Groq Whisper. The file name's extension tells Groq the format. */
 export async function transcribeAudio(file: File): Promise<string> {
-  const result = await groq().audio.transcriptions.create({
-    file,
-    model: "whisper-large-v3-turbo",
-    language: "en",
-  });
-  return result.text.trim();
+  await beforeAiCall();
+  const started = Date.now();
+  const call = {
+    kind: "transcription" as const,
+    model: TRANSCRIPTION_MODEL,
+    inputTokens: 0,
+    outputTokens: 0,
+    audioBytes: file.size,
+  };
+  try {
+    const result = await groq().audio.transcriptions.create({
+      file,
+      model: TRANSCRIPTION_MODEL,
+      language: "en",
+    });
+    await recordAiCall({ ...call, durationMs: Date.now() - started, ok: true });
+    return result.text.trim();
+  } catch (error) {
+    await recordAiCall({ ...call, durationMs: Date.now() - started, ok: false });
+    throw error;
+  }
 }
 
 export type Message = { role: "system" | "user" | "assistant"; content: string };
@@ -120,13 +138,35 @@ export async function generateStructuredRaw<T>(
   };
 
   // Bad output (unparseable or off-schema) gets one fresh retry; API errors don't.
+  const version = promptVersion(options.system);
   let lastProblem = "";
   for (let attempt = 1; attempt <= MAX_OUTPUT_ATTEMPTS; attempt++) {
     let content: string;
+    // Kill switch and daily budget are checked before every request, retries included.
+    await beforeAiCall();
+    const started = Date.now();
     try {
       const completion = await groq().chat.completions.create(request);
       content = completion.choices[0]?.message?.content ?? "";
+      await recordAiCall({
+        kind: "chat",
+        model: MODEL,
+        inputTokens: completion.usage?.prompt_tokens ?? 0,
+        outputTokens: completion.usage?.completion_tokens ?? 0,
+        durationMs: Date.now() - started,
+        ok: true,
+        promptVersion: version,
+      });
     } catch (error) {
+      await recordAiCall({
+        kind: "chat",
+        model: MODEL,
+        inputTokens: 0,
+        outputTokens: 0,
+        durationMs: Date.now() - started,
+        ok: false,
+        promptVersion: version,
+      });
       const salvaged = failedGeneration(error);
       if (!salvaged) throw error;
       console.warn("Groq rejected its own generation; repairing it locally.");

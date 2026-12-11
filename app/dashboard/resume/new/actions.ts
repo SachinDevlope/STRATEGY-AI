@@ -12,6 +12,7 @@ import {
 } from "@/lib/resume";
 import { clearDraft, insertResume, saveDraft } from "@/lib/resume-store";
 import { userMessage } from "@/lib/errors";
+import { runAiTask } from "@/lib/ai-gateway";
 import { limitAi } from "@/lib/rate-limit";
 import { requireUserId } from "@/lib/session";
 
@@ -113,25 +114,27 @@ export async function generateResumeAction(
 
     await limitAi(userId);
 
-    if (!jobDescription) {
-      const resume = await generateStructured(resumeSchema, {
-        system: SYSTEM_PROMPT,
-        prompt: buildPrompt(answers, ""),
+    return await runAiTask({ userId, feature: "resume", quota: "resume" }, async () => {
+      if (!jobDescription) {
+        const resume = await generateStructured(resumeSchema, {
+          system: SYSTEM_PROMPT,
+          prompt: buildPrompt(answers, ""),
+        });
+        const resumeId = await insertResume(userId, resume);
+        await clearDraft(userId);
+        return { ok: true as const, resumeId, tailoring: null };
+      }
+
+      const { resume, tailoring } = await generateStructured(tailoredResumeSchema, {
+        system: TAILORING_PROMPT,
+        prompt: buildPrompt(answers, jobDescription),
+        schemaName: "tailored_resume",
       });
-      const resumeId = await insertResume(userId, resume);
+
+      const resumeId = await insertResume(userId, resume, tailoring);
       await clearDraft(userId);
-      return { ok: true, resumeId, tailoring: null };
-    }
-
-    const { resume, tailoring } = await generateStructured(tailoredResumeSchema, {
-      system: TAILORING_PROMPT,
-      prompt: buildPrompt(answers, jobDescription),
-      schemaName: "tailored_resume",
+      return { ok: true as const, resumeId, tailoring };
     });
-
-    const resumeId = await insertResume(userId, resume, tailoring);
-    await clearDraft(userId);
-    return { ok: true, resumeId, tailoring };
   } catch (error) {
     return { ok: false, error: userMessage(error, "Could not generate the resume. Try again.") };
   }

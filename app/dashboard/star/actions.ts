@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { generateStructured } from "@/lib/ai";
 import { UserError, userMessage } from "@/lib/errors";
+import { runAiTask } from "@/lib/ai-gateway";
 import { limitAi } from "@/lib/rate-limit";
 import { requireUserId } from "@/lib/session";
 import {
@@ -27,15 +28,16 @@ export async function buildStarStoryAction(input: StarInput): Promise<BuildStarR
 
     await limitAi(userId);
 
-    const story = normalizeStarStory(
-      await generateStructured(starStorySchema, {
-        system: STAR_SYSTEM_PROMPT,
-        prompt: buildStarPrompt(checked.value),
-        schemaName: "star_story",
-      })
-    );
-
-    const storyId = await insertStarStory(userId, { ...checked.value, data: story });
+    const storyId = await runAiTask({ userId, feature: "star", quota: "star" }, async () => {
+      const story = normalizeStarStory(
+        await generateStructured(starStorySchema, {
+          system: STAR_SYSTEM_PROMPT,
+          prompt: buildStarPrompt(checked.value),
+          schemaName: "star_story",
+        })
+      );
+      return insertStarStory(userId, { ...checked.value, data: story });
+    });
     revalidatePath("/dashboard/star");
     return { ok: true, storyId };
   } catch (error) {

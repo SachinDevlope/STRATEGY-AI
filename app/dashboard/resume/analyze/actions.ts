@@ -19,6 +19,7 @@ import { deletePdf, getUploadedPdfBytes, headPdf } from "@/lib/blob";
 import { UserError, userMessage } from "@/lib/errors";
 import { generateInterviewReport } from "@/lib/interview-report";
 import { extractPdfText } from "@/lib/pdf/extract";
+import { runAiTask } from "@/lib/ai-gateway";
 import { limitAi } from "@/lib/rate-limit";
 import { requireUserId } from "@/lib/session";
 
@@ -116,24 +117,29 @@ export async function analyzeUploadAction(input: AnalyzeInput): Promise<AnalyzeR
       );
     }
 
-    const analysis = await generateInterviewReport({
-      resumeText,
-      jobTitle: jd.title,
-      ...(jd.company ? { jobCompany: jd.company } : {}),
-      jobText: jd.text,
-    });
+    const analysisId = await runAiTask(
+      { userId, feature: "analysis", quota: "analysis" },
+      async () => {
+        const analysis = await generateInterviewReport({
+          resumeText,
+          jobTitle: jd.title,
+          ...(jd.company ? { jobCompany: jd.company } : {}),
+          jobText: jd.text,
+        });
 
-    const analysisId = await insertAnalysis({
-      userId,
-      source: "pdf",
-      resumeUrl: meta.url,
-      resumePathname: input.pathname,
-      fileName: String(input.fileName ?? "").slice(0, 200),
-      fileSize: meta.size,
-      jobDescriptionId: jd._id,
-      jobTitle: jd.title,
-      data: analysis,
-    });
+        return insertAnalysis({
+          userId,
+          source: "pdf",
+          resumeUrl: meta.url,
+          resumePathname: input.pathname,
+          fileName: String(input.fileName ?? "").slice(0, 200),
+          fileSize: meta.size,
+          jobDescriptionId: jd._id,
+          jobTitle: jd.title,
+          data: analysis,
+        });
+      }
+    );
 
     return { ok: true, analysisId };
   } catch (error) {
@@ -160,20 +166,25 @@ export async function analyzeTextAction(
     await limitAi(userId);
     const jd = await resolveJobDescription(userId, input);
 
-    const analysis = await generateInterviewReport({
-      resumeText: resumeText.slice(0, MAX_RESUME_CHARS),
-      jobTitle: jd.title,
-      ...(jd.company ? { jobCompany: jd.company } : {}),
-      jobText: jd.text,
-    });
+    const analysisId = await runAiTask(
+      { userId, feature: "analysis", quota: "analysis" },
+      async () => {
+        const analysis = await generateInterviewReport({
+          resumeText: resumeText.slice(0, MAX_RESUME_CHARS),
+          jobTitle: jd.title,
+          ...(jd.company ? { jobCompany: jd.company } : {}),
+          jobText: jd.text,
+        });
 
-    const analysisId = await insertAnalysis({
-      userId,
-      source: "text",
-      jobDescriptionId: jd._id,
-      jobTitle: jd.title,
-      data: analysis,
-    });
+        return insertAnalysis({
+          userId,
+          source: "text",
+          jobDescriptionId: jd._id,
+          jobTitle: jd.title,
+          data: analysis,
+        });
+      }
+    );
 
     return { ok: true, analysisId };
   } catch (error) {
