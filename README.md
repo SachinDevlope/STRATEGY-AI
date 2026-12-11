@@ -54,6 +54,10 @@ use, so this only saves the first requests from scanning.
 | `GROQ_MODEL` | no | Override the model (default `openai/gpt-oss-120b`). |
 | `BLOB_READ_WRITE_TOKEN` | yes | Vercel Blob store token for resume uploads (`vercel env pull`). |
 | `AUTH_URL` | no | Production already pins this to `https://strategy-ai-lac.vercel.app` (see `auth.config.ts`). Set it only for a custom domain. |
+| `EMAIL_SERVER_USER`, `EMAIL_SERVER_PASSWORD` | no | Gmail address and Google app password for email sign-in links. Without them the option is hidden. |
+| `EMAIL_FROM` | no | From line for those emails (default `Strategy-AI <EMAIL_SERVER_USER>`). |
+| `AI_DAILY_CALL_LIMIT`, `AI_DAILY_TOKEN_LIMIT` | no | Global AI budget per day (defaults 5,000 calls, 3,000,000 tokens). |
+| `AI_DISABLED` | no | Comma-separated tools to switch off (`resume,analysis,interview,star,transcribe` or `all`). |
 
 Set the same variables in Vercel → Project → Settings → Environment Variables.
 
@@ -75,7 +79,15 @@ preview URLs. Email + password sign-in does.
 | `npm run dev` | Dev server on port 3000 |
 | `npm run build` / `npm start` | Production build / serve |
 | `npm run lint` | ESLint (Next.js + TypeScript rules) |
+| `npm run typecheck` | TypeScript, no output |
 | `npm test` | Unit tests (Vitest) |
+| `npm run check` | Typecheck, lint and tests: run before every commit |
+| `npm run db:indexes` | Create the per-user indexes up front |
+| `npm run ai:switch -- status\|off <tool>\|on <tool>` | AI kill switch, effective within 30 seconds |
+
+`npm install` also points git at `.githooks`: Conventional Commit titles, a secret
+scan before each commit, and no direct pushes to `main`. See `CLAUDE.md` for the
+working rules and `docs/decisions.md` for why things are the way they are.
 
 ## How it works
 
@@ -126,6 +138,25 @@ saved in `job_descriptions` so you can reuse them.
   in `star_stories`. Stories can be copied, rebuilt with more detail, or
   deleted.
 
+### Plans, limits and AI costs
+- `lib/plans.ts` holds the plans and daily limits (free: 1 resume, 1 analysis,
+  2 mock interviews, 5 STAR stories a day; days start at midnight India time).
+- Every AI call runs inside `runAiTask()` (`lib/ai-gateway.ts`), which checks the
+  kill switch, the global daily budget and the user's limit, takes a lock so a
+  double click can't run the same tool twice, and records the call in `ai_usage`
+  (kept 180 days) and `ai_daily_totals`.
+- Pro isn't on sale. `/pricing` collects a waitlist in `pro_waitlist`. To give
+  someone Pro by hand: `db.auth_users.updateOne({ email }, { $set: { plan: "pro" } })`.
+
+### Accounts and data retention
+- `/dashboard/account` shows plan and usage, downloads all data as JSON
+  (`/api/account/export`) and deletes the account with everything in it
+  (`lib/account.ts`).
+- `lib/retention.ts` sets how long each kind of data is kept; the privacy policy
+  reads the same values. A daily Vercel Schedule (`retention-cleanup` in
+  `vercel.json`, 02:30 India time) calls `/api/jobs/retention`. Run it by hand
+  with `vercel schedules invoke retention-cleanup`.
+
 ## Security
 
 - Every database query and Blob path is scoped to the signed-in user's id.
@@ -139,6 +170,14 @@ saved in `job_descriptions` so you can reuse them.
   larger budget.
 - Users only see error messages written for them (`lib/errors.ts`); internal
   errors are logged on the server.
+- An email sign-in link proves the owner of the address, so, as with Google,
+  it removes an unverified password on that account. Sending links is limited
+  to 3 per address per 15 minutes.
+- Security headers on every response (`next.config.mjs`): HSTS, nosniff,
+  no framing, a strict referrer policy and a permissions policy that only
+  allows the microphone.
+- CI (`.github/workflows/ci.yml`) runs typecheck, lint, tests, build,
+  `npm audit` and a gitleaks secret scan; `ci-ok` is the one check to require.
 
 ## Project structure
 

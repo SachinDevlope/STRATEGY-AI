@@ -8,6 +8,8 @@ import { countResumes, listResumes } from "@/lib/resume-store";
 import { currentUserId } from "@/lib/session";
 import { countStarStories, listStarStories } from "@/lib/star-store";
 import { ArrowLink, IconTile } from "@/components/landing/ui";
+import UsageMeter from "@/components/UsageMeter";
+import { getUsageToday } from "@/lib/quota";
 
 export const metadata: Metadata = {
   title: "Dashboard — Strategy-AI",
@@ -68,7 +70,7 @@ export default async function DashboardPage() {
   const session = await auth();
   const firstName = session?.user?.name?.trim().split(" ")[0];
 
-  const [resumes, analyses, interviews, stories, resumeCount, analysisCount, interviewCount, storyCount] =
+  const [resumes, analyses, interviews, stories, resumeCount, analysisCount, interviewCount, storyCount, usage] =
     await Promise.all([
       listResumes(userId, 5),
       listAnalyses(userId, 5),
@@ -78,6 +80,7 @@ export default async function DashboardPage() {
       countAnalyses(userId),
       countInterviews(userId),
       countStarStories(userId),
+      getUsageToday(userId),
     ]);
 
   // Stats come only from the user's own records; nothing is estimated.
@@ -271,6 +274,19 @@ export default async function DashboardPage() {
             </div>
           </section>
         </div>
+
+        {/* Daily limits */}
+        <section aria-labelledby="usage-heading" className="glass-panel rounded-2xl p-5 md:p-6 flex flex-col gap-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h2 id="usage-heading" className="font-display text-[20px] text-ink">
+              Today on the {usage.plan === "pro" ? "Pro" : "free"} plan
+            </h2>
+            <Link href="/dashboard/account" className="text-body-sm font-medium text-primary-fixed hover:underline">
+              Account &amp; plan
+            </Link>
+          </div>
+          <UsageMeter plan={usage.plan} used={usage.used} limits={usage.limits} />
+        </section>
 
         {/* Recent activity */}
         <section aria-labelledby="recent-heading" className="flex flex-col gap-4">

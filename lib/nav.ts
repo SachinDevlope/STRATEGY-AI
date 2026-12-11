@@ -3,6 +3,7 @@ export const SECTION_LINKS = [
   { href: "/#interview", section: "interview", label: "Mock Interview" },
   { href: "/#analyzer", section: "analyzer", label: "Resume Analyzer" },
   { href: "/#why", section: "why", label: "Why Strategy-AI" },
+  { href: "/pricing", section: "pricing", label: "Pricing" },
 ] as const;
 
 // App pages, shown in the signed-in profile menu.

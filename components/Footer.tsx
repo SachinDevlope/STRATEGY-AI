@@ -1,5 +1,6 @@
 import Link from "next/link";
 import Logo from "@/components/Logo";
+import { LEGAL_LINKS } from "@/lib/legal";
 import { APP_LINKS, SECTION_LINKS } from "@/lib/nav";
 
 export default function Footer() {
@@ -10,10 +11,19 @@ export default function Footer() {
           <Logo />
           <p className="text-body-sm text-on-surface-variant max-w-sm">
             Resume builder, resume analyzer, live AI mock interviews and a STAR
-            story builder, in one free toolkit.
+            story builder, in one toolkit that&apos;s free to start.
           </p>
-          <p className="text-body-sm text-[#5B7073]">
-            © {new Date().getFullYear()} Strategy-AI
+          <p className="text-body-sm text-[#5B7073] flex flex-wrap items-center gap-x-4 gap-y-1">
+            <span>© {new Date().getFullYear()} Strategy-AI</span>
+            {LEGAL_LINKS.map((link) => (
+              <Link
+                key={link.href}
+                href={link.href}
+                className="text-on-surface-variant underline-offset-4 hover:text-primary-fixed hover:underline"
+              >
+                {link.label}
+              </Link>
+            ))}
           </p>
         </div>
 

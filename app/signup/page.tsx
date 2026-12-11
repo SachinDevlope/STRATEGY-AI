@@ -7,6 +7,7 @@ import CredentialsForm from "@/components/CredentialsForm";
 import GoogleSignInButton from "@/components/GoogleSignInButton";
 import OrDivider from "@/components/OrDivider";
 import { MIN_PASSWORD_LENGTH } from "@/lib/users";
+import { MIN_AGE } from "@/lib/legal";
 import { safeCallbackUrl } from "@/lib/safe-redirect";
 import { signUpWithPassword } from "./actions";
 
@@ -51,6 +52,18 @@ export default async function SignupPage({
         <OrDivider />
 
         <GoogleSignInButton label="Sign up with Google" callbackUrl={callbackUrl} />
+
+        <p className="text-body-sm text-on-surface-variant">
+          By creating an account, you agree to our{" "}
+          <Link href="/terms" className="font-medium text-primary-fixed underline underline-offset-4">
+            Terms of Use
+          </Link>{" "}
+          and{" "}
+          <Link href="/privacy" className="font-medium text-primary-fixed underline underline-offset-4">
+            Privacy Policy
+          </Link>
+          , and confirm you are at least {MIN_AGE} (or have a parent&rsquo;s consent if under 18).
+        </p>
       </div>
     </AuthShell>
   );

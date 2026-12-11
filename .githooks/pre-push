@@ -1,0 +1,12 @@
+#!/bin/sh
+# main changes only through a pull request, so CI runs before anything lands.
+# Pushing a feature branch is fine.
+
+while read -r local_ref local_sha remote_ref remote_sha; do
+  if [ "$remote_ref" = "refs/heads/main" ]; then
+    echo "pre-push: don't push to main directly. Push a branch and open a pull request:" >&2
+    echo "  git switch -c feat/short-name && git push -u origin feat/short-name" >&2
+    exit 1
+  fi
+done
+exit 0

@@ -6,9 +6,11 @@ import AuthShell from "@/components/AuthShell";
 import CredentialsForm from "@/components/CredentialsForm";
 import GoogleSignInButton from "@/components/GoogleSignInButton";
 import OrDivider from "@/components/OrDivider";
+import EmailLinkForm from "@/components/EmailLinkForm";
+import { emailConfigured } from "@/lib/email";
 import { MIN_PASSWORD_LENGTH } from "@/lib/users";
 import { safeCallbackUrl } from "@/lib/safe-redirect";
-import { loginWithPassword } from "./actions";
+import { loginWithPassword, sendSignInLink } from "./actions";
 
 export const metadata: Metadata = {
   title: "Log in — Strategy-AI",
@@ -22,6 +24,8 @@ const ERRORS: Record<string, string> = {
     "That email is already linked to a different sign-in method.",
   AccessDenied: "Google sign-in was cancelled.",
   Configuration: "Google sign-in is unavailable right now. Use email and password, or try again later.",
+  Verification: "That sign-in link has expired or was already used. Ask for a new one below.",
+  EmailSignin: "We couldn't send the sign-in email. Try again in a minute.",
 };
 
 export default async function LoginPage({
@@ -76,6 +80,14 @@ export default async function LoginPage({
           label="Log in with Google"
           callbackUrl={callbackUrl}
         />
+
+        {emailConfigured() ? (
+          <EmailLinkForm
+            action={sendSignInLink}
+            callbackUrl={callbackUrl}
+            open={error === "Verification" || error === "EmailSignin"}
+          />
+        ) : null}
       </div>
     </AuthShell>
   );

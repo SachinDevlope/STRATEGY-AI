@@ -5,6 +5,7 @@ import InterviewSetupForm, { type SavedJobOption } from "@/components/InterviewS
 import { listJobDescriptions } from "@/lib/analysis-store";
 import { LEVEL_LABELS, TYPE_LABELS } from "@/lib/mock-interview";
 import { listInterviews } from "@/lib/mock-interview-store";
+import DailyLimitNote from "@/components/DailyLimitNote";
 import { currentUserId } from "@/lib/session";
 
 export const metadata: Metadata = {
@@ -43,6 +44,7 @@ export default async function InterviewSetupPage() {
               The interviewer follows up when an answer is vague, then gives you an honest
               scorecard.
             </p>
+            <DailyLimitNote userId={userId} feature="interview" />
           </div>
 
           <InterviewSetupForm savedJobDescriptions={options} />

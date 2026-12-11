@@ -1,6 +1,7 @@
 import bcrypt from "bcryptjs";
 import { ObjectId, type Collection } from "mongodb";
 import { getDb } from "@/lib/mongodb";
+import { isPlan, type Plan } from "@/lib/plans";
 
 // User in "auth_users", shared with the Auth.js adapter.
 export type AppUser = {
@@ -9,8 +10,10 @@ export type AppUser = {
   email: string;
   emailVerified?: Date | null;
   image?: string | null;
-  /** Missing on Google-only accounts. */
+  /** Missing on Google-only and email-link accounts. */
   passwordHash?: string;
+  /** Missing means "free". Set to "pro" by hand until payments exist. */
+  plan?: Plan;
 };
 
 export const MIN_PASSWORD_LENGTH = 8;
@@ -86,12 +89,30 @@ export async function createUserWithPassword(input: {
   return doc;
 }
 
+export async function getUserPlan(userId: string): Promise<Plan> {
+  if (!ObjectId.isValid(userId)) return "free";
+  const user = await (await users()).findOne(
+    { _id: new ObjectId(userId) },
+    { projection: { plan: 1 } }
+  );
+  return isPlan(user?.plan) ? user.plan : "free";
+}
+
 // On Google link: drop any pre-verification password (it may be someone
 // else's) and mark the email verified.
 export async function claimAccountWithGoogle(userId: string) {
   if (!ObjectId.isValid(userId)) return;
   await (await users()).updateOne(
     { _id: new ObjectId(userId), emailVerified: null },
+    { $unset: { passwordHash: "" }, $set: { emailVerified: new Date() } }
+  );
+}
+
+// Same rule for an email sign-in link, which also proves who owns the address.
+// Runs before Auth.js marks the email verified, so the filter still matches.
+export async function claimAccountWithEmailLink(email: string) {
+  await (await users()).updateOne(
+    { email: normalizeEmail(email), emailVerified: null },
     { $unset: { passwordHash: "" }, $set: { emailVerified: new Date() } }
   );
 }

@@ -1,0 +1,28 @@
+#!/bin/sh
+# Commit titles follow Conventional Commits: "feat: add X", "fix(auth): Y".
+# Commits are attributed to their author only: no Co-Authored-By trailers.
+
+msg_file="$1"
+title=$(head -n 1 "$msg_file")
+
+case "$title" in
+  "Merge "*|"Revert \""*|"fixup! "*|"squash! "*|"amend! "*) exit 0 ;;
+esac
+
+if ! printf '%s' "$title" | grep -Eq '^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)(\([a-z0-9._/-]+\))?!?: .+'; then
+  echo "commit-msg: the title must follow Conventional Commits, for example:" >&2
+  echo "  feat: add a pricing page" >&2
+  echo "  fix(auth): keep the callback URL on sign-in" >&2
+  echo "Got: $title" >&2
+  exit 1
+fi
+
+if [ ${#title} -gt 100 ]; then
+  echo "commit-msg: keep the title under 100 characters (it has ${#title})." >&2
+  exit 1
+fi
+
+if grep -qi '^co-authored-by:' "$msg_file"; then
+  echo "commit-msg: remove the Co-Authored-By line. Commits here are attributed to their author only." >&2
+  exit 1
+fi

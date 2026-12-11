@@ -2,6 +2,8 @@ import { auth } from "@/auth";
 import { UserError } from "@/lib/errors";
 import { getUserById } from "@/lib/users";
 
+const VERIFIED_PROVIDERS = new Set(["google", "nodemailer"]);
+
 /** Signed-in user's id, or null. */
 export async function currentUserId(): Promise<string | null> {
   const session = await auth();
@@ -10,7 +12,8 @@ export async function currentUserId(): Promise<string | null> {
 
   // A password session dies once the password is removed (see auth.ts linkAccount).
   // Tokens from before `provider` existed are checked too.
-  if (session.user.provider !== "google") {
+  // Google and email-link sign-ins prove the email, so they need no password.
+  if (!VERIFIED_PROVIDERS.has(session.user.provider ?? "")) {
     const user = await getUserById(id);
     if (!user?.passwordHash) return null;
   }

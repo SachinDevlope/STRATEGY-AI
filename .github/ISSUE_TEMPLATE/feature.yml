@@ -1,0 +1,20 @@
+name: Feature or change
+description: An idea for something new or different
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: The problem
+      description: Who is stuck, and on what? Describe the problem before the solution.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: The idea
+  - type: textarea
+    id: cost
+    attributes:
+      label: AI cost or privacy impact
+      description: Does it add AI calls or store new personal data?

@@ -7,18 +7,24 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "db:indexes": "node --env-file=.env.local scripts/create-indexes.mjs"
+    "check": "npm run typecheck && npm run lint && npm test",
+    "prepare": "node scripts/install-hooks.mjs",
+    "db:indexes": "node --env-file=.env.local scripts/create-indexes.mjs",
+    "ai:switch": "node --env-file=.env.local scripts/ai-switch.mjs"
   },
   "dependencies": {
     "@auth/mongodb-adapter": "^3.11.3",
     "@react-pdf/renderer": "^4.6.0",
     "@vercel/blob": "^2.9.0",
+    "@vercel/schedules": "^0.0.4",
     "bcryptjs": "^3.0.3",
     "groq-sdk": "^1.5.0",
     "mongodb": "^7.10.0",
     "next": "^15.5.29",
     "next-auth": "^5.0.0-beta.29",
+    "nodemailer": "^10.6.6",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
     "unpdf": "^1.8.1",
@@ -43,6 +49,7 @@
       "mongodb": "$mongodb"
     },
     "postcss": "^8.5.34",
-    "brace-expansion@1": "^1.1.22"
+    "brace-expansion@1": "^1.1.22",
+    "nodemailer": "$nodemailer"
   }
 }

@@ -10,3 +10,6 @@
 *.ico binary
 *.pdf binary
 *.woff2 binary
+
+# Shell hooks break with CRLF, even on Windows.
+.githooks/* text eol=lf

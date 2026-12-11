@@ -3,6 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import ResumeAnalyzer, { type JobDescriptionOption } from "@/components/ResumeAnalyzer";
 import { listAnalyses, listJobDescriptions } from "@/lib/analysis-store";
+import DailyLimitNote from "@/components/DailyLimitNote";
 import { currentUserId } from "@/lib/session";
 
 export const metadata: Metadata = {
@@ -42,6 +43,7 @@ export default async function AnalyzeResumePage() {
               and get a match score, your skill gaps, likely interview questions and a plan
               to close the gaps.
             </p>
+            <DailyLimitNote userId={userId} feature="analysis" />
           </div>
 
           <ResumeAnalyzer userId={userId} savedJobDescriptions={options} />

@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import ResumeWizard from "@/components/ResumeWizard";
 import { EMPTY_ANSWERS } from "@/lib/resume";
 import { getDraft } from "@/lib/resume-store";
+import DailyLimitNote from "@/components/DailyLimitNote";
 import { currentUserId } from "@/lib/session";
 
 export const metadata: Metadata = {
@@ -33,6 +34,7 @@ export default async function NewResumePage() {
               Your answers save as you go. Add a job description at the end to tailor the
               resume to it.
             </p>
+            <DailyLimitNote userId={userId} feature="resume" />
           </div>
 
           <ResumeWizard
