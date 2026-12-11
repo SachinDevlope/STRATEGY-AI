@@ -1,5 +1,5 @@
 import { ObjectId, type Collection } from "mongodb";
-import { getDb } from "@/lib/mongodb";
+import { userCollection } from "@/lib/mongodb";
 import type { StarStory } from "@/lib/star";
 
 export type StoredStarStory = {
@@ -13,8 +13,7 @@ export type StoredStarStory = {
 };
 
 async function stories(): Promise<Collection<StoredStarStory>> {
-  const db = await getDb();
-  return db.collection<StoredStarStory>("star_stories");
+  return userCollection<StoredStarStory>("star_stories");
 }
 
 export async function insertStarStory(
@@ -52,6 +51,10 @@ export async function listStarStories(
     .sort({ createdAt: -1 })
     .limit(limit)
     .toArray();
+}
+
+export async function countStarStories(userId: string): Promise<number> {
+  return (await stories()).countDocuments({ userId });
 }
 
 /** True if a story was deleted. */

@@ -1,4 +1,4 @@
-import { MongoClient, type Db } from "mongodb";
+import { MongoClient, type Collection, type Db, type Document } from "mongodb";
 
 const options = {};
 
@@ -30,4 +30,32 @@ export function getClientPromise(): Promise<MongoClient> {
 export async function getDb(): Promise<Db> {
   const connected = await getClientPromise();
   return connected.db();
+}
+
+/**
+ * Indexes for collections of per-user documents. Every list page filters by
+ * userId and sorts newest first; without this index each query scans the
+ * whole collection. Lookups by _id already use the built-in _id index.
+ */
+export const USER_COLLECTION_INDEX = { userId: 1, createdAt: -1 } as const;
+
+const indexed = new Map<string, Promise<unknown>>();
+
+/**
+ * A per-user collection, with its index created once per server process.
+ * Not awaited: a missing index only slows queries, so it must never fail or
+ * delay a request. A failed attempt is forgotten so the next call retries.
+ */
+export async function userCollection<T extends Document>(name: string): Promise<Collection<T>> {
+  const collection = (await getDb()).collection<T>(name);
+  if (!indexed.has(name)) {
+    const pending = collection
+      .createIndex(USER_COLLECTION_INDEX, { name: "userId_createdAt" })
+      .catch((error) => {
+        indexed.delete(name);
+        console.error(`Could not create the index on ${name}:`, error);
+      });
+    indexed.set(name, pending);
+  }
+  return collection;
 }

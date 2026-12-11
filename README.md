@@ -39,6 +39,10 @@ npx auth secret          # writes AUTH_SECRET into .env.local
 npm run dev              # http://localhost:3000
 ```
 
+Optional, for a new database: `npm run db:indexes` creates the per-user
+`{ userId, createdAt }` indexes up front. The app also creates them on first
+use, so this only saves the first requests from scanning.
+
 ### Environment variables
 
 | Name | Required | What it is |

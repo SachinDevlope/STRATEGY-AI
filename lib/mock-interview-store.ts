@@ -1,5 +1,5 @@
 import { ObjectId, type Collection } from "mongodb";
-import { getDb } from "@/lib/mongodb";
+import { userCollection } from "@/lib/mongodb";
 import type { InterviewMessage, InterviewSetup, Scorecard } from "@/lib/mock-interview";
 
 export type InterviewStatus = "active" | "completed";
@@ -28,8 +28,7 @@ export type InterviewSummary = {
 
 // Not "interviewreports" — that collection belongs to an older app.
 async function interviews(): Promise<Collection<StoredInterview>> {
-  const db = await getDb();
-  return db.collection<StoredInterview>("mock_interviews");
+  return userCollection<StoredInterview>("mock_interviews");
 }
 
 export async function createInterview(
@@ -77,6 +76,10 @@ export async function listInterviews(userId: string, limit = 10): Promise<Interv
     .sort({ createdAt: -1 })
     .limit(limit)
     .toArray();
+}
+
+export async function countInterviews(userId: string): Promise<number> {
+  return (await interviews()).countDocuments({ userId });
 }
 
 /**

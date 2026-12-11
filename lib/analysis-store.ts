@@ -1,5 +1,5 @@
 import { ObjectId, type Collection } from "mongodb";
-import { getDb } from "@/lib/mongodb";
+import { userCollection } from "@/lib/mongodb";
 import type { Analysis } from "@/lib/analysis";
 
 // Saved separately so a JD can be reused without pasting it again.
@@ -31,13 +31,11 @@ export type StoredAnalysis = {
 };
 
 async function jobDescriptions(): Promise<Collection<StoredJobDescription>> {
-  const db = await getDb();
-  return db.collection<StoredJobDescription>("job_descriptions");
+  return userCollection<StoredJobDescription>("job_descriptions");
 }
 
 async function analyses(): Promise<Collection<StoredAnalysis>> {
-  const db = await getDb();
-  return db.collection<StoredAnalysis>("resume_analyses");
+  return userCollection<StoredAnalysis>("resume_analyses");
 }
 
 export async function listJobDescriptions(
@@ -98,4 +96,8 @@ export async function listAnalyses(userId: string, limit = 10): Promise<StoredAn
     .sort({ createdAt: -1 })
     .limit(limit)
     .toArray();
+}
+
+export async function countAnalyses(userId: string): Promise<number> {
+  return (await analyses()).countDocuments({ userId });
 }

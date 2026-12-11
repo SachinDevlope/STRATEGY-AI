@@ -1,5 +1,5 @@
 import { ObjectId, type Collection } from "mongodb";
-import { getDb } from "@/lib/mongodb";
+import { getDb, userCollection } from "@/lib/mongodb";
 import type { Answers, Resume, Tailoring } from "@/lib/resume";
 
 // In-progress wizard answers. One draft per user.
@@ -28,8 +28,7 @@ async function drafts(): Promise<Collection<ResumeDraft>> {
 }
 
 async function resumes(): Promise<Collection<StoredResume>> {
-  const db = await getDb();
-  return db.collection<StoredResume>("resumes");
+  return userCollection<StoredResume>("resumes");
 }
 
 export async function getDraft(userId: string): Promise<ResumeDraft | null> {
@@ -75,6 +74,10 @@ export async function insertResume(
 
 export async function listResumes(userId: string, limit = 5): Promise<StoredResume[]> {
   return (await resumes()).find({ userId }).sort({ createdAt: -1 }).limit(limit).toArray();
+}
+
+export async function countResumes(userId: string): Promise<number> {
+  return (await resumes()).countDocuments({ userId });
 }
 
 // Filter by userId too, so a guessed id can't return someone else's resume.
