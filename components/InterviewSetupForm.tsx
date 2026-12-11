@@ -196,41 +196,45 @@ export default function InterviewSetupForm({
           </div>
         </fieldset>
 
-        <div className="grid grid-cols-1 md:grid-cols-[1fr_220px] gap-6">
-          <fieldset className="flex flex-col gap-2 min-w-0" disabled={busy}>
-            <legend className={`${LABEL_CLASS} mb-2`}>Interview type</legend>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-              {INTERVIEW_TYPES.map((value) => (
-                <Choice
-                  key={value}
-                  name="type"
-                  checked={type === value}
-                  onChange={() => setType(value)}
-                  label={TYPE_LABELS[value]}
-                  hint={TYPE_HINTS[value]}
-                />
-              ))}
-            </div>
-          </fieldset>
+        {/* Full width, so the three cards get the same room as the level cards above. */}
+        <fieldset className="flex flex-col gap-2 min-w-0" disabled={busy}>
+          <legend className={`${LABEL_CLASS} mb-2`}>Interview type</legend>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            {INTERVIEW_TYPES.map((value) => (
+              <Choice
+                key={value}
+                name="type"
+                checked={type === value}
+                onChange={() => setType(value)}
+                label={TYPE_LABELS[value]}
+                hint={TYPE_HINTS[value]}
+              />
+            ))}
+          </div>
+        </fieldset>
 
-          <div className="flex flex-col gap-2">
-            <label htmlFor="question-count" className={`${LABEL_CLASS} mb-2`}>
-              Main questions
-            </label>
+        <div className="flex flex-col gap-2">
+          <label htmlFor="question-count" className={`${LABEL_CLASS} mb-2`}>
+            Main questions
+          </label>
+          <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4">
             <select
               id="question-count"
               value={questionCount}
               disabled={busy}
               onChange={(event) => setQuestionCount(Number(event.target.value))}
-              className={`${FIELD_CLASS} h-12 px-4 border-outline-variant`}
+              aria-describedby="question-count-hint"
+              className={`${FIELD_CLASS} h-12 px-4 border-outline-variant sm:w-72`}
             >
               {QUESTION_COUNTS.map((count) => (
                 <option key={count} value={count}>
-                  {count} questions{count === DEFAULT_QUESTIONS ? " (recommended)" : ""}
+                  {count} questions{count === DEFAULT_QUESTIONS ? " · recommended" : ""}
                 </option>
               ))}
             </select>
-            <p className="text-body-sm text-on-surface-variant">Follow-ups don&rsquo;t count.</p>
+            <p id="question-count-hint" className="text-body-sm text-on-surface-variant">
+              Follow-up questions don&rsquo;t count toward this.
+            </p>
           </div>
         </div>
       </section>
@@ -412,10 +416,10 @@ function Choice({
     >
       <input type="radio" name={name} checked={checked} onChange={onChange} className="sr-only" />
       <span className="flex items-center justify-between gap-2">
-        <span className={`text-body-sm font-medium ${checked ? "text-primary-container" : "text-ink"}`}>{label}</span>
+        <span className={`min-w-0 text-body-sm font-medium ${checked ? "text-primary-container" : "text-ink"}`}>{label}</span>
         <span
           aria-hidden
-          className={`material-symbols-outlined text-[18px] ${checked ? "text-surface-tint" : "text-outline-variant"}`}
+          className={`material-symbols-outlined shrink-0 text-[18px] ${checked ? "text-surface-tint" : "text-outline-variant"}`}
         >
           {checked ? "check_circle" : "radio_button_unchecked"}
         </span>
