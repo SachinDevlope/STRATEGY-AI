@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
-import { Inter, JetBrains_Mono, Hanken_Grotesk } from "next/font/google";
-import SiteLoader from "@/components/SiteLoader";
+import { Inter, Inter_Tight } from "next/font/google";
 import "./globals.css";
 
 const inter = Inter({
@@ -9,18 +8,13 @@ const inter = Inter({
   display: "swap",
 });
 
-const hankenGrotesk = Hanken_Grotesk({
+const interTight = Inter_Tight({
   subsets: ["latin"],
-  weight: ["400", "600", "700"],
+  weight: ["500", "600"],
   variable: "--font-display",
   display: "swap",
 });
 
-const jetbrainsMono = JetBrains_Mono({
-  subsets: ["latin"],
-  variable: "--font-mono",
-  display: "swap",
-});
 
 export const metadata: Metadata = {
   title: "Strategy-AI — Free AI Resume Builder & Live AI Mock Interview",
@@ -36,32 +30,23 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`dark ${inter.variable} ${jetbrainsMono.variable} ${hankenGrotesk.variable}`}
+      className={`${inter.variable} ${interTight.variable}`}
     >
       <head>
-        {/* Root layout covers every page, so this warning doesn't apply. */}
-        {/* eslint-disable-next-line @next/next/no-page-custom-font */}
+        {/* Root layout covers every page, so the custom-font warning doesn't apply.
+            display=block is right for an icon font: it hides icon names shown
+            as plain text while the font loads. */}
+        {/* eslint-disable-next-line @next/next/no-page-custom-font, @next/next/google-font-display */}
         <link
-          href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
+          href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block"
           rel="stylesheet"
         />
       </head>
       <body
         suppressHydrationWarning
-        className="text-on-surface font-body-md antialiased min-h-screen flex flex-col scan-lines relative overflow-x-hidden selection:bg-primary-container selection:text-on-primary-container"
+        className="bg-background text-on-surface font-body-md antialiased min-h-screen flex flex-col relative overflow-x-hidden selection:bg-mint-line selection:text-ink"
       >
-        {/* Blueprint grid sits behind everything. */}
-        <div
-          className="fixed inset-0 grid-bg pointer-events-none z-[-1]"
-          aria-hidden="true"
-        />
         {children}
-        {/* Last child so it paints over everything until the page is ready. */}
-        <SiteLoader />
-        {/* Without JS nothing would ever take the boot screen down. */}
-        <noscript>
-          <style>{`[data-site-loader]{display:none!important}`}</style>
-        </noscript>
       </body>
     </html>
   );

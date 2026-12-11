@@ -58,7 +58,7 @@ export function parseSetup(input: {
   questionCount?: unknown;
 }): InterviewSetup {
   const role = text(input.role).slice(0, MAX_ROLE_CHARS);
-  if (!role) throw new UserError("Name the role you are interviewing for.");
+  if (!role) throw new UserError("Add the role you are interviewing for.");
 
   const level = EXPERIENCE_LEVELS.find((value) => value === input.level);
   if (!level) throw new UserError("Pick your experience level.");
@@ -69,7 +69,7 @@ export function parseSetup(input: {
   const jobDescription = text(input.jobDescription);
   if (jobDescription.length > MAX_INTERVIEW_JD_CHARS) {
     throw new UserError(
-      `That job description is too long — keep it under ${MAX_INTERVIEW_JD_CHARS.toLocaleString("en-US")} characters.`
+      `That job description is too long. Keep it under ${MAX_INTERVIEW_JD_CHARS.toLocaleString("en-US")} characters.`
     );
   }
 

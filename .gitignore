@@ -10,3 +10,5 @@ next-env.d.ts
 .DS_Store
 dev.log
 .vercel
+.env*
+!.env.local.example

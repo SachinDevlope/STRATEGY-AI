@@ -5,10 +5,7 @@
 @layer base {
   html {
     scroll-behavior: smooth;
-    /* Page gradient lives on <html> so body can carry the scan-line
-       background-image without clobbering it. */
-    background: #051428 linear-gradient(135deg, #051428 0%, #122034 50%, #0d1c30 100%)
-      no-repeat fixed;
+    background: #f6f9f9;
   }
 
   /* Keep anchor targets clear of the fixed nav. */
@@ -16,59 +13,67 @@
     scroll-margin-top: 112px;
   }
 
-  body {
-    background-color: transparent;
-  }
-
-  /* One type system across every page: headings are the display grotesk,
-     everything else inherits Inter from <body>. Utilities still win, so a
-     heading that opts into font-label-caps (mono) keeps it. */
+  /* One type system across every page: headings are Inter Tight,
+     everything else inherits Inter from <body>. Utilities still win. */
   h1,
   h2,
   h3,
   h4,
   h5,
   h6 {
-    font-family: var(--font-display), "Hanken Grotesk", sans-serif;
+    font-family: var(--font-display), "Inter Tight", sans-serif;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+  }
+
+  :focus-visible {
+    outline: 2px solid #0f9a95;
+    outline-offset: 2px;
   }
 }
 
 @layer components {
-  /* Cyber-glass surface treatment ------------------------------------ */
+  /* Surfaces ---------------------------------------------------------- */
 
-  /* Faint horizontal CRT scan lines over the whole page. */
-  .scan-lines {
-    background-image: linear-gradient(
-      to bottom,
-      rgba(255, 255, 255, 0),
-      rgba(255, 255, 255, 0) 50%,
-      rgba(0, 240, 255, 0.02) 50%,
-      rgba(0, 240, 255, 0.02)
-    );
-    background-size: 100% 4px;
-  }
-
-  /* Blueprint grid, used by the fixed background overlay. */
-  .grid-bg {
-    background-image: linear-gradient(
-        to right,
-        rgba(132, 148, 149, 0.05) 1px,
-        transparent 1px
-      ),
-      linear-gradient(to bottom, rgba(132, 148, 149, 0.05) 1px, transparent 1px);
-    background-size: 40px 40px;
-  }
-
+  /* White card. Kept under its old name so every page picks it up. */
   .glass-panel {
-    background: rgba(18, 32, 52, 0.6);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    border: 1px solid rgba(132, 148, 149, 0.2);
+    background: #ffffff;
+    border: 1px solid #e2eceb;
+    box-shadow: 0 1px 2px rgba(12, 43, 46, 0.04);
   }
 
-  /* Cyan halo for the one panel that carries the headline number. */
+  /* Soft lift for the one panel that carries the headline number. */
   .cyber-glow {
-    box-shadow: 0 0 20px rgba(0, 240, 255, 0.15);
+    box-shadow: 0 16px 40px rgba(12, 43, 46, 0.08);
+  }
+
+  .glass-panel-glow {
+    transition: border-color 0.2s ease, box-shadow 0.2s ease,
+      transform 0.2s ease;
+  }
+
+  .glass-panel-glow:hover {
+    border-color: #c6e9e5;
+    box-shadow: 0 10px 24px rgba(12, 43, 46, 0.08);
+  }
+
+  .btn-glow {
+    transition: transform 0.15s ease, box-shadow 0.15s ease,
+      background-color 0.15s ease;
+  }
+
+  .btn-glow:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 8px 20px rgba(10, 74, 79, 0.18);
+  }
+
+  /* Fine diagonal stripe texture on the teal bands. */
+  .stripe-band {
+    background-image: repeating-linear-gradient(
+      135deg,
+      rgba(255, 255, 255, 0.05) 0 2px,
+      transparent 2px 22px
+    );
   }
 
   /* The match-score ring animates from empty on mount. */
@@ -78,83 +83,19 @@
     animation: ring-fill 1s ease-in-out forwards;
   }
 
-  .glass-panel-glow {
-    transition: border-color 0.3s ease, box-shadow 0.3s ease,
-      transform 0.3s ease;
-  }
-
-  .glass-panel-glow:hover {
-    border-color: rgba(0, 240, 255, 0.5);
-    box-shadow: inset 0 0 20px rgba(0, 240, 255, 0.05);
-  }
-
-  .btn-glow:hover {
-    box-shadow: 0 0 15px rgba(0, 240, 255, 0.4);
-  }
-
   /* Loading screen ---------------------------------------------------- */
 
-  /* Own keyframe, not Tailwind's `spin` — that one is only emitted when an
-     `animate-spin` utility appears in the markup, which it does not here. */
+  /* Spinner for the loading card. Slows (not stops) under reduced motion:
+     it is the only sign that work is still running. */
   .animate-spin-slow {
-    animation: spin-slow 3s linear infinite;
-  }
-
-  .glow-pulse {
-    animation: glow-pulse 2s ease-in-out infinite;
-  }
-
-  /* Cyan sweep across the top edge of the loading card. */
-  .loading-sweep::before {
-    content: "";
-    position: absolute;
-    inset: 0 auto auto 0;
-    height: 2px;
-    width: 40%;
-    background: linear-gradient(
-      90deg,
-      transparent,
-      rgba(0, 240, 255, 0.9),
-      transparent
-    );
-    animation: loading-sweep 1.8s ease-in-out infinite;
+    animation: spin-slow 1.4s linear infinite;
   }
 
   .loading-bar-indeterminate {
     width: 40%;
     animation: loading-sweep 1.4s ease-in-out infinite;
   }
-}
 
-@keyframes spin-slow {
-  from {
-    transform: rotate(0deg);
-  }
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-@keyframes glow-pulse {
-  0%,
-  100% {
-    box-shadow: 0 0 10px rgba(0, 240, 255, 0.2);
-  }
-  50% {
-    box-shadow: 0 0 20px rgba(0, 240, 255, 0.6);
-  }
-}
-
-@keyframes loading-sweep {
-  0% {
-    transform: translateX(-100%);
-  }
-  100% {
-    transform: translateX(350%);
-  }
-}
-
-@layer components {
   /* Material Symbols are loaded from Google Fonts in app/layout.tsx. */
   .material-symbols-outlined {
     font-family: "Material Symbols Outlined";
@@ -169,45 +110,23 @@
     direction: ltr;
     font-variation-settings: "FILL" 1;
   }
+}
 
-  /* Logo marquee ------------------------------------------------------ */
-  .marquee {
-    overflow: hidden;
-    width: 100%;
-    -webkit-mask-image: linear-gradient(
-      to right,
-      transparent,
-      #000 10%,
-      #000 90%,
-      transparent
-    );
-    mask-image: linear-gradient(
-      to right,
-      transparent,
-      #000 10%,
-      #000 90%,
-      transparent
-    );
+@keyframes spin-slow {
+  from {
+    transform: rotate(0deg);
   }
-
-  .marquee-track {
-    display: flex;
-    width: max-content;
-    animation: marquee-scroll 40s linear infinite;
+  to {
+    transform: rotate(360deg);
   }
+}
 
-  .marquee:hover .marquee-track,
-  .marquee:focus-within .marquee-track {
-    animation-play-state: paused;
+@keyframes loading-sweep {
+  0% {
+    transform: translateX(-100%);
   }
-
-  .logo-card {
-    opacity: 0.7;
-    transition: opacity 0.2s ease, border-color 0.2s ease;
-  }
-
-  .logo-card:hover {
-    opacity: 1;
+  100% {
+    transform: translateX(350%);
   }
 }
 
@@ -222,35 +141,41 @@
   }
 }
 
-@keyframes marquee-scroll {
-  from {
-    transform: translateX(0);
+/* Form fields --------------------------------------------------------
+   Unlayered on purpose: element selectors here outrank the faint
+   border-outline-variant utilities the forms were written with, while
+   focus: utilities still win. Fields need a 3:1 edge to read as fields. */
+input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]),
+textarea,
+select {
+  border-color: #7f9496;
+}
+input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  border-color: #0f9a95;
+  box-shadow: 0 0 0 3px rgba(15, 154, 149, 0.25);
+}
+
+/* Voice waveform bars (mock interview visual). */
+@keyframes voice-wave {
+  0%,
+  100% {
+    transform: scaleY(0.4);
   }
-  to {
-    transform: translateX(-50%);
+  50% {
+    transform: scaleY(1);
   }
+}
+.voice-wave-bar {
+  transform-origin: center;
+  animation: voice-wave 1.1s ease-in-out infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .marquee-track {
-    animation: none;
-  }
-  .marquee {
-    overflow-x: auto;
-  }
-  /* The spinner still turns — it is the only signal that work is running —
-     but the glow, the sweep and the pulse dot stop. */
+  /* The spinner still turns, slowly; the sweep stops. */
   .animate-spin-slow {
-    animation-duration: 6s;
-  }
-  .glow-pulse {
-    animation: none;
-    box-shadow: 0 0 12px rgba(0, 240, 255, 0.35);
-  }
-  .loading-sweep::before {
-    animation: none;
-    width: 100%;
-    opacity: 0.5;
+    animation-duration: 4s;
   }
   .loading-bar-indeterminate {
     animation: none;
@@ -261,24 +186,10 @@
     animation: none;
     stroke-dashoffset: var(--ring-offset);
   }
-}
-
-/* Hero preview voice waveform */
-@keyframes hero-wave {
-  0%,
-  100% {
-    transform: scaleY(0.35);
-  }
-  50% {
-    transform: scaleY(1);
-  }
-}
-.hero-wave-bar {
-  transform-origin: center;
-  animation: hero-wave 1.1s ease-in-out infinite;
-}
-@media (prefers-reduced-motion: reduce) {
-  .hero-wave-bar {
+  .voice-wave-bar {
     animation: none;
+  }
+  .btn-glow:hover {
+    transform: none;
   }
 }

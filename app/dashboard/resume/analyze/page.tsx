@@ -34,45 +34,47 @@ export default async function AnalyzeResumePage() {
       <main className="flex-grow pt-[104px]">
         <section className="px-margin-mobile md:px-margin-desktop max-w-3xl mx-auto py-12 md:py-16 flex flex-col gap-10">
           <div className="flex flex-col gap-3">
-            <h1 className="text-headline-lg-mobile md:text-headline-lg text-on-surface">
+            <h1 className="font-display text-[32px] md:text-[40px] leading-tight tracking-[-0.03em] text-ink">
               Analyse your resume
             </h1>
             <p className="text-body-md text-on-surface-variant">
-              Upload the PDF you actually send out — or just describe yourself —
-              pick the job you are chasing, and get a match score, the gaps, the
-              questions you will be asked, and a plan to close them.
+              Upload the resume you send out (or describe yourself), add the job you want,
+              and get a match score, your skill gaps, likely interview questions and a plan
+              to close the gaps.
             </p>
           </div>
 
           <ResumeAnalyzer userId={userId} savedJobDescriptions={options} />
 
           {recent.length > 0 && (
-            <div className="flex flex-col gap-4 border-t border-outline-variant/40 pt-8">
-              <h2 className="text-body-md font-bold text-on-surface">Recent analyses</h2>
+            <section aria-labelledby="recent-analyses" className="flex flex-col gap-4">
+              <h2 id="recent-analyses" className="font-display text-[20px] leading-tight tracking-[-0.01em] text-ink">
+                Recent analyses
+              </h2>
               <ul className="flex flex-col gap-2">
                 {recent.map((item) => (
                   <li key={item._id.toHexString()}>
                     <Link
                       href={`/dashboard/resume/analyze/${item._id.toHexString()}`}
-                      className="flex items-center justify-between gap-4 rounded-lg border border-outline-variant/50 p-4 hover:border-primary/50 transition-colors"
+                      className="glass-panel flex items-center justify-between gap-4 rounded-xl p-4 hover:border-mint-line hover:bg-surface-container-low transition-colors"
                     >
                       <span className="flex flex-col gap-1 min-w-0">
-                        <span className="text-body-sm text-on-surface truncate">
+                        <span className="text-body-md font-medium text-ink truncate">
                           {item.jobTitle}
                         </span>
-                        <span className="text-body-sm text-on-surface-variant/70 truncate">
+                        <span className="text-body-sm text-on-surface-variant truncate">
                           {item.fileName ?? "Pasted description"} ·{" "}
-                          {item.createdAt.toLocaleDateString()}
+                          {item.createdAt.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}
                         </span>
                       </span>
-                      <span className="text-body-md font-bold text-primary shrink-0">
-                        {Math.round(item.data.matchScore)}%
+                      <span className="shrink-0 px-2.5 py-1 rounded-full bg-mint border border-mint-line text-body-sm font-semibold text-primary-container tabular-nums">
+                        {Math.round(item.data.matchScore)}% match
                       </span>
                     </Link>
                   </li>
                 ))}
               </ul>
-            </div>
+            </section>
           )}
         </section>
       </main>

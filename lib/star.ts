@@ -107,7 +107,7 @@ export function validateStarInput(
   if (notes.length < MIN_NOTES_CHARS) {
     return {
       ok: false,
-      error: `Write at least ${MIN_NOTES_CHARS} characters of notes — what happened, what you did, and how it ended.`,
+      error: `Write at least ${MIN_NOTES_CHARS} characters of notes: what happened, what you did and how it ended.`,
     };
   }
   if (notes.length > MAX_NOTES_CHARS) {

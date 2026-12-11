@@ -1,29 +1,25 @@
-import Link from "next/link";
+import { ArrowLink } from "@/components/landing/ui";
 
 export default function FinalCta() {
   return (
-    <section className="bg-surface-container-high border-t border-white/5 relative overflow-hidden py-12 md:py-32">
-      {/* Radial cyan wash behind the CTA. */}
-      <div
-        className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-primary-container/10 via-transparent to-transparent pointer-events-none"
-        aria-hidden="true"
-      />
-
-      <div className="px-margin-mobile md:px-margin-desktop max-w-3xl mx-auto text-center flex flex-col items-center gap-8 relative z-10">
-        <h2 className="font-display text-headline-lg-mobile md:text-headline-xl text-on-surface">
-          Start Your Preparation Today
+    <section className="px-margin-mobile md:px-margin-desktop max-w-container-max mx-auto pb-20 md:pb-24">
+      <div className="bg-primary-container stripe-band rounded-3xl px-6 py-14 md:px-12 md:py-[72px] text-center">
+        <h2 className="max-w-[680px] mx-auto font-display text-headline-lg-mobile md:text-headline-xl text-white">
+          Your next interview is closer than you think.{" "}
+          <span className="text-teal-glow">Prepare for it today.</span>
         </h2>
-        <p className="text-body-md text-on-surface-variant max-w-2xl">
-          Join thousands of candidates who have successfully landed roles at top
-          tech companies. It&apos;s free to get started.
-        </p>
-        <Link
-          href="/signup"
-          className="inline-flex items-center gap-3 bg-primary-container text-on-primary-container font-label-caps text-label-caps uppercase px-8 py-4 rounded btn-glow transition-all duration-300"
-        >
-          Build Resume Free
-          <span aria-hidden="true" className="material-symbols-outlined">rocket_launch</span>
-        </Link>
+        <div className="mt-8 flex flex-wrap justify-center gap-3">
+          <ArrowLink href="/signup" variant="light">
+            Start free
+          </ArrowLink>
+          <ArrowLink
+            href="/dashboard/resume/new"
+            variant="secondary"
+            className="!bg-transparent !text-white !border-white/30"
+          >
+            Build my resume
+          </ArrowLink>
+        </div>
       </div>
     </section>
   );

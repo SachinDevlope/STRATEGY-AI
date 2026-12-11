@@ -5,6 +5,7 @@ import { signIn } from "@/auth";
 import type { CredentialsFormState } from "@/app/login/actions";
 import { UserError } from "@/lib/errors";
 import { clientIp, rateLimit } from "@/lib/rate-limit";
+import { safeCallbackUrl } from "@/lib/safe-redirect";
 import {
   createUserWithPassword,
   EmailTakenError,
@@ -22,6 +23,7 @@ export async function signUpWithPassword(
   const name = String(formData.get("name") ?? "").trim();
   const email = normalizeEmail(String(formData.get("email") ?? ""));
   const password = String(formData.get("password") ?? "");
+  const callbackUrl = safeCallbackUrl(formData.get("callbackUrl"));
 
   if (!name) return { error: "Enter your name." };
   if (!EMAIL_PATTERN.test(email)) return { error: "Enter a valid email address." };
@@ -42,8 +44,8 @@ export async function signUpWithPassword(
   }
 
   try {
-    // Sign straight in so the user lands on the dashboard.
-    await signIn("credentials", { email, password, redirectTo: "/dashboard" });
+    // Sign straight in so the user lands where they were headed.
+    await signIn("credentials", { email, password, redirectTo: callbackUrl });
   } catch (error) {
     // Success throws NEXT_REDIRECT. The account exists either way.
     if (error instanceof AuthError) {

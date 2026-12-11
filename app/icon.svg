@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Teal tile from the logo, with a document and a scan line in mint. -->
+  <rect width="64" height="64" rx="14" fill="#0A4A4F"/>
+  <path d="M22 14h14l10 10v24a4 4 0 0 1-4 4H22a4 4 0 0 1-4-4V18a4 4 0 0 1 4-4z" fill="none" stroke="#5EEAD4" stroke-width="3.5" stroke-linejoin="round"/>
+  <path d="M36 14v10h10" fill="none" stroke="#5EEAD4" stroke-width="3.5" stroke-linejoin="round"/>
+  <path d="M13 34h38" stroke="#E6F6F4" stroke-width="3.5" stroke-linecap="round"/>
+  <path d="M25 42h12" stroke="#5EEAD4" stroke-width="3.5" stroke-linecap="round"/>
+</svg>

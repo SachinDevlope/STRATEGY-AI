@@ -2,11 +2,11 @@
 export default function OrDivider({ label = "or" }: { label?: string }) {
   return (
     <div className="flex items-center gap-4" role="separator">
-      <span className="h-px flex-grow bg-outline-variant/40" />
-      <span className="text-label-md text-on-surface-variant uppercase tracking-widest">
+      <span className="h-px flex-grow bg-outline-variant" />
+      <span className="text-body-sm text-on-surface-variant">
         {label}
       </span>
-      <span className="h-px flex-grow bg-outline-variant/40" />
+      <span className="h-px flex-grow bg-outline-variant" />
     </div>
   );
 }

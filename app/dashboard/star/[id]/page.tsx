@@ -13,16 +13,8 @@ export const metadata: Metadata = {
 
 export const dynamic = "force-dynamic";
 
-// Same tones as the landing page STAR section; Result gets the tertiary tone.
-const CIRCLE_TONE = [
-  "bg-primary-container text-on-primary-container",
-  "bg-primary-container/70 text-on-primary-container",
-  "bg-primary-container/45 text-on-primary-container",
-  "bg-tertiary text-on-tertiary",
-];
-
-const OUTLINE_LINK =
-  "border border-outline-variant text-on-surface-variant px-4 py-2 rounded font-label-caps text-label-caps uppercase hover:border-primary-container hover:text-primary-container transition-colors flex items-center gap-2";
+const SECONDARY_LINK =
+  "h-11 inline-flex items-center gap-2 px-4 rounded-lg border border-outline-variant bg-white text-body-sm font-medium text-ink hover:bg-surface-container transition-colors";
 
 export default async function StarStoryPage({
   params,
@@ -39,168 +31,223 @@ export default async function StarStoryPage({
 
   const story = stored.data;
   const parts = [story.situation, story.task, story.action, story.result];
-  const band = story.score >= 8 ? "Strong" : story.score >= 5 ? "Solid, needs detail" : "Needs work";
-  const builtOn = stored.createdAt.toLocaleDateString("en-GB", {
+  // Colour plus a word, so strength never relies on colour alone.
+  const band =
+    story.score >= 8
+      ? { word: "Strong", text: "text-primary-container", bar: "bg-surface-tint" }
+      : story.score >= 5
+        ? { word: "Solid, needs more detail", text: "text-accent", bar: "bg-accent" }
+        : { word: "Needs work", text: "text-error", bar: "bg-error" };
+  const builtOn = stored.createdAt.toLocaleDateString("en-IN", {
     day: "numeric",
     month: "short",
     year: "numeric",
   });
 
   return (
-    <main className="flex-grow pt-[104px] pb-24 px-margin-mobile md:px-margin-desktop max-w-container-max mx-auto w-full flex flex-col gap-8">
-      <header className="flex flex-col md:flex-row justify-between items-start md:items-end gap-6 border-b border-outline-variant/30 pb-8">
-        <div className="min-w-0 max-w-full">
-          <div className="flex items-center gap-3 mb-2">
-            <span aria-hidden="true" className="material-symbols-outlined text-primary-container">
-              auto_stories
-            </span>
-            <p className="font-label-caps text-label-caps text-primary-container uppercase">
-              STAR story
-            </p>
-          </div>
-          <h1 className="font-display text-headline-lg-mobile md:text-headline-xl text-on-surface leading-tight mb-2 break-words">
+    <main className="flex-grow pt-[104px] pb-24 px-margin-mobile md:px-margin-desktop max-w-container-max mx-auto w-full flex flex-col gap-6">
+      <header className="flex flex-col lg:flex-row justify-between items-start lg:items-end gap-6 pt-8 pb-2">
+        <div className="min-w-0 max-w-full flex flex-col gap-2">
+          <Link
+            href="/dashboard/star"
+            className="self-start inline-flex items-center gap-1 text-body-sm font-medium text-primary-fixed hover:underline underline-offset-4"
+          >
+            <span aria-hidden className="material-symbols-outlined text-[18px]">arrow_back</span>
+            All stories
+          </Link>
+          <p className="text-body-sm font-medium text-primary-fixed">STAR story</p>
+          <h1 className="font-display text-[32px] md:text-[40px] leading-tight tracking-[-0.03em] text-ink break-words">
             {story.title}
           </h1>
-          <p className="text-on-surface-variant text-body-md break-words">
-            &ldquo;{stored.question}&rdquo;
-          </p>
-          <p className="text-on-surface-variant/70 font-data-tabular text-data-tabular mt-1 break-words">
-            {stored.role ? `${stored.role} • ` : ""}Built on {builtOn}
+          <p className="text-body-md text-ink break-words">&ldquo;{stored.question}&rdquo;</p>
+          <p className="text-body-sm text-on-surface-variant break-words">
+            {stored.role ? `${stored.role} · ` : ""}Built on {builtOn}
           </p>
         </div>
         <div className="flex flex-wrap items-start gap-3">
-          <Link href={`/dashboard/star?from=${id}`} className={OUTLINE_LINK}>
-            <span aria-hidden="true" className="material-symbols-outlined text-[18px]">edit_note</span>
-            Rebuild with more details
+          <Link href={`/dashboard/star?from=${id}`} className={SECONDARY_LINK}>
+            <span aria-hidden className="material-symbols-outlined text-[18px] text-primary-fixed">edit_note</span>
+            Rebuild with more detail
           </Link>
-          <Link href="/dashboard/star" className={OUTLINE_LINK}>
-            <span aria-hidden="true" className="material-symbols-outlined text-[18px]">add</span>
-            New story
+          <Link
+            href="/dashboard/interview"
+            className="h-11 inline-flex items-center gap-2 px-4 rounded-lg bg-primary text-on-primary text-body-sm font-medium btn-glow hover:bg-primary-fixed transition-colors"
+          >
+            <span aria-hidden className="material-symbols-outlined text-[18px]">mic</span>
+            Practise in a mock interview
           </Link>
-          <DeleteStoryButton storyId={id} />
         </div>
       </header>
 
-      <div className="grid grid-cols-1 md:grid-cols-12 gap-gutter">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-gutter">
         {/* Score */}
-        <div className="md:col-span-4 glass-panel rounded-xl p-6 flex flex-col items-center justify-center gap-2">
-          <h2 className="font-label-caps text-label-caps uppercase text-on-surface-variant w-full text-left mb-4">
-            Story strength
-          </h2>
-          <p
-            className="font-display text-[56px] font-bold text-primary-container leading-none"
-            aria-label={`${story.score} out of ${MAX_SCORE} — ${band}`}
-          >
-            {story.score}
-            <span className="text-[24px] text-on-surface-variant">/{MAX_SCORE}</span>
-          </p>
-          <p className="font-label-caps text-label-caps uppercase text-on-surface-variant">{band}</p>
-        </div>
+        <section
+          aria-labelledby="strength-title"
+          className="lg:col-span-4 glass-panel rounded-xl p-6 flex flex-col gap-6"
+        >
+          <CardTitle id="strength-title" icon="speed" title="Story strength" />
+          <div className="flex flex-col items-center gap-2 py-4">
+            <p className="font-display text-[56px] font-semibold text-ink leading-none tabular-nums">
+              {story.score}
+              <span className="text-[22px] text-on-surface-variant">/{MAX_SCORE}</span>
+            </p>
+            <p className={`text-body-md font-medium ${band.text}`}>{band.word}</p>
+          </div>
+          <div className="h-2 rounded-full bg-mint overflow-hidden" aria-hidden>
+            <div className={`h-full rounded-full ${band.bar}`} style={{ width: `${(story.score / MAX_SCORE) * 100}%` }} />
+          </div>
+        </section>
 
-        {/* STAR parts */}
-        <ol className="md:col-span-8 glass-panel rounded-xl p-6 flex flex-col gap-2">
-          {STAR_STEPS.map((step, i) => (
-            <li key={step.letter}>
-              {i > 0 && <div aria-hidden className="w-0.5 h-4 bg-outline-variant/50 ml-5 mb-2" />}
-              <div className="flex items-start gap-4">
-                <div
-                  aria-hidden
-                  className={`w-10 h-10 rounded-full flex items-center justify-center font-bold text-xl shrink-0 ${CIRCLE_TONE[i]}`}
-                >
+        {/* STAR parts, styled like the landing page panel */}
+        <section
+          aria-labelledby="structure-title"
+          className="lg:col-span-8 rounded-xl bg-mint border border-mint-line p-5 md:p-6 flex flex-col gap-4"
+        >
+          <h2 id="structure-title" className="font-display text-[20px] leading-tight tracking-[-0.01em] text-ink">
+            Your story, structured
+          </h2>
+          <ol className="flex flex-col gap-2.5">
+            {STAR_STEPS.map((step, i) => (
+              <li
+                key={step.letter}
+                className="bg-white border border-[#E2ECEB] rounded-xl px-4 py-3.5 flex gap-3.5"
+              >
+                <span aria-hidden className="w-5 shrink-0 font-display text-[22px] leading-6 text-surface-tint">
                   {step.letter}
-                </div>
+                </span>
                 <div className="min-w-0">
-                  <h3 className="text-body-md font-bold text-on-surface">{step.title}</h3>
-                  <p className="text-body-sm text-on-surface-variant break-words">
+                  <h3 className="font-medium text-ink">{step.title}</h3>
+                  <p
+                    className={`text-body-sm break-words ${
+                      parts[i] ? "text-on-surface-variant" : "text-accent"
+                    }`}
+                  >
                     {parts[i] || "Not covered in your notes yet."}
                   </p>
                 </div>
-              </div>
-            </li>
-          ))}
-        </ol>
+              </li>
+            ))}
+          </ol>
+        </section>
 
         {/* Spoken answer */}
-        <div className="md:col-span-12 glass-panel rounded-xl p-6">
-          <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 mb-4">
-            <div>
-              <h2 className="font-label-caps text-label-caps uppercase text-on-surface-variant">
-                Your spoken answer
-              </h2>
-              <p className="text-body-sm text-on-surface-variant/70">About 60–90 seconds out loud.</p>
-            </div>
+        <section aria-labelledby="answer-title" className="lg:col-span-12 glass-panel rounded-xl p-6 flex flex-col gap-4">
+          <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+            <CardTitle
+              id="answer-title"
+              icon="record_voice_over"
+              title="Your spoken answer"
+              note="About 60 to 90 seconds out loud."
+            />
             <CopyAnswerButton text={story.spokenAnswer} />
           </div>
-          <p className="text-body-md text-on-surface whitespace-pre-line break-words">
+          <p className="text-body-md text-ink whitespace-pre-line break-words max-w-3xl">
             {story.spokenAnswer}
           </p>
-        </div>
+        </section>
 
         <ListCard
-          className="md:col-span-4"
+          id="feedback-title"
+          className="lg:col-span-4"
           icon="rate_review"
           title="Feedback"
           items={story.feedback}
           empty="No feedback for this story."
         />
         <ListCard
-          className="md:col-span-4"
-          icon="help"
+          id="missing-title"
+          className="lg:col-span-4"
+          icon="add_notes"
           title="Make it stronger"
+          note="Add these details to your notes."
           items={story.missingDetails}
+          itemClass="bg-[#FFF7ED] border-[#FED7AA]"
           empty="Nothing obvious is missing."
           footer={
             story.missingDetails.length > 0 ? (
               <Link
                 href={`/dashboard/star?from=${id}`}
-                className="text-body-sm text-primary-container hover:underline"
+                className="self-start inline-flex items-center gap-1 min-h-11 text-body-sm font-medium text-primary-fixed hover:underline underline-offset-4"
               >
-                Answer these and rebuild →
+                Add these and rebuild
+                <span aria-hidden className="material-symbols-outlined text-[18px]">arrow_forward</span>
               </Link>
             ) : null
           }
         />
         <ListCard
-          className="md:col-span-4"
+          id="followups-title"
+          className="lg:col-span-4"
           icon="forum"
           title="Likely follow-ups"
           items={story.followUpQuestions}
           empty="No follow-up questions were generated."
         />
       </div>
+
+      <div className="border-t border-outline-variant pt-6">
+        <DeleteStoryButton storyId={id} />
+      </div>
     </main>
   );
 }
 
+function CardTitle({
+  id,
+  icon,
+  title,
+  note,
+}: {
+  id: string;
+  icon: string;
+  title: string;
+  note?: string;
+}) {
+  return (
+    <div className="flex items-start gap-3">
+      <span aria-hidden className="w-10 h-10 shrink-0 rounded-lg bg-mint flex items-center justify-center">
+        <span className="material-symbols-outlined text-[20px] text-primary-fixed">{icon}</span>
+      </span>
+      <div className="flex flex-col gap-0.5 pt-1.5">
+        <h2 id={id} className="font-display text-[20px] leading-tight tracking-[-0.01em] text-ink">
+          {title}
+        </h2>
+        {note ? <p className="text-body-sm text-on-surface-variant">{note}</p> : null}
+      </div>
+    </div>
+  );
+}
+
 function ListCard({
+  id,
   className,
   icon,
   title,
+  note,
   items,
+  itemClass = "bg-white border-outline-variant",
   empty,
   footer,
 }: {
+  id: string;
   className: string;
   icon: string;
   title: string;
+  note?: string;
   items: string[];
+  itemClass?: string;
   empty: string;
   footer?: React.ReactNode;
 }) {
   return (
-    <section className={`${className} glass-panel rounded-xl p-6 flex flex-col gap-4`}>
-      <div className="flex items-center gap-3">
-        <span aria-hidden="true" className="material-symbols-outlined text-primary-container">
-          {icon}
-        </span>
-        <h2 className="font-label-caps text-label-caps uppercase text-on-surface-variant">{title}</h2>
-      </div>
+    <section aria-labelledby={id} className={`${className} glass-panel rounded-xl p-6 flex flex-col gap-4`}>
+      <CardTitle id={id} icon={icon} title={title} note={note} />
       {items.length ? (
         <ul className="flex flex-col gap-2">
           {items.map((item, i) => (
             <li
               key={`${i}-${item}`}
-              className="p-3 bg-surface-container-low border border-outline-variant/30 rounded text-body-sm text-on-surface-variant break-words"
+              className={`px-3.5 py-3 border rounded-lg text-body-sm text-ink break-words ${itemClass}`}
             >
               {item}
             </li>

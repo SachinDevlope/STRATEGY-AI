@@ -1,49 +1,50 @@
 import Link from "next/link";
 import Logo from "@/components/Logo";
-
-const COLUMNS = [
-  {
-    heading: "Platform",
-    links: [
-      { label: "Resume Builder", href: "/#resume" },
-      { label: "Features", href: "/#features" },
-      { label: "Success Stories", href: "/#stories" },
-    ],
-  },
-];
+import { APP_LINKS, SECTION_LINKS } from "@/lib/nav";
 
 export default function Footer() {
   return (
-    <footer className="bg-surface-container-lowest w-full border-t border-white/5">
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-12 px-margin-mobile md:px-margin-desktop py-12 max-w-container-max mx-auto">
-        <div className="flex flex-col gap-4 col-span-1 md:col-span-2">
-          <Logo
-            className="font-display text-headline-lg font-bold text-on-surface"
-            iconClassName="text-[24px]"
-          />
-          <p className="text-body-sm text-on-surface-variant">
-            © {new Date().getFullYear()} Strategy-AI. All rights reserved.
-            Precision-grade career tools for ambitious professionals.
+    <footer className="bg-white w-full border-t border-[#E2ECEB] mt-auto">
+      <div className="px-margin-mobile md:px-margin-desktop max-w-container-max mx-auto py-10 grid grid-cols-1 md:grid-cols-[2fr_1fr_1fr] gap-10">
+        <div className="flex flex-col gap-3">
+          <Logo />
+          <p className="text-body-sm text-on-surface-variant max-w-sm">
+            Resume builder, resume analyzer, live AI mock interviews and a STAR
+            story builder, in one free toolkit.
+          </p>
+          <p className="text-body-sm text-[#5B7073]">
+            © {new Date().getFullYear()} Strategy-AI
           </p>
         </div>
 
-        {COLUMNS.map((column) => (
-          <div key={column.heading} className="flex flex-col gap-4">
-            <h4 className="font-label-caps text-label-caps uppercase text-on-surface">
-              {column.heading}
-            </h4>
-            {column.links.map((link) => (
-              <Link
-                key={link.label}
-                href={link.href}
-                className="text-body-sm text-on-surface-variant hover:text-primary-fixed transition-colors opacity-80 hover:opacity-100"
-              >
-                {link.label}
-              </Link>
-            ))}
-          </div>
-        ))}
+        <FooterColumn heading="Product" links={APP_LINKS} />
+        <FooterColumn heading="Explore" links={SECTION_LINKS} />
       </div>
     </footer>
+  );
+}
+
+function FooterColumn({
+  heading,
+  links,
+}: {
+  heading: string;
+  links: readonly { href: string; label: string }[];
+}) {
+  return (
+    <div className="flex flex-col gap-3">
+      <h2 className="font-body-md text-label-caps text-on-surface-variant">
+        {heading}
+      </h2>
+      {links.map((link) => (
+        <Link
+          key={link.href}
+          href={link.href}
+          className="text-body-sm text-ink hover:text-primary-fixed transition-colors w-fit"
+        >
+          {link.label}
+        </Link>
+      ))}
+    </div>
   );
 }

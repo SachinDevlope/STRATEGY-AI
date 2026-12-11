@@ -40,7 +40,7 @@ export default function GoogleSignInButton({
     >
       <button
         type="submit"
-        className="w-full flex items-center justify-center gap-3 bg-on-surface hover:bg-white text-[#1f1f1f] font-semibold py-3.5 px-6 rounded-lg transition-colors shadow-sm"
+        className="w-full flex items-center justify-center gap-3 bg-white hover:bg-surface-container border border-outline-variant text-ink font-semibold py-3.5 px-6 rounded-lg transition-colors shadow-sm"
       >
         <GoogleMark />
         {label}

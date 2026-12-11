@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Strategy-AI landing page</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Inter+Tight:wght@500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F6F9F9}
+a{color:#0B5F5C;text-decoration:none}a:hover{color:#0A4A4F}
+.wrap{max-width:1200px;margin:0 auto;padding:0 32px;box-sizing:border-box}
+.card{background:#FFFFFF;border:1px solid #E2ECEB;border-radius:16px}
+.pill{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 12px;border-radius:8px;font-size:13px;font-weight:500}
+.h2{margin:0;font-family:'Inter Tight',sans-serif;font-weight:500;font-size:44px;line-height:1.08;letter-spacing:-0.03em;color:#0C2B2E}
+.btn{display:inline-flex;align-items:center;gap:12px;height:48px;padding:0 6px 0 20px;border-radius:12px;font-size:15px;font-weight:500}
+.chip{width:36px;height:36px;border-radius:9px;display:flex;align-items:center;justify-content:center;background:#0F9A95;color:#FFFFFF}
+.bar{height:6px;border-radius:3px;background:#E2ECEB;overflow:hidden}
+html{scroll-behavior:smooth}
+section{scroll-margin-top:24px}
+.btn,.lift{transition:transform .15s ease,box-shadow .15s ease,background-color .15s ease}
+.btn:hover{transform:translateY(-1px);box-shadow:0 8px 20px rgba(10,74,79,0.18)}
+.btn:active{transform:translateY(0)}
+.lift:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(12,43,46,0.08);border-color:#C6E9E5}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid #5EEAD4;outline-offset:2px}
+.navlink{color:#0C2B2E}.navlink:hover{color:#0F9A95}
+.side{display:block;padding:7px 10px;border-radius:8px;color:#0C2B2E}.side:hover{background:#F0FAF8;color:#0A4A4F}
+.item{border-bottom:1px solid #E2ECEB;padding:20px 0}
+.tab{display:block;width:100%;text-align:left;background:none;border:0;padding:0;cursor:pointer;font:inherit;color:#6F8487}
+.tab .t{font-family:'Inter Tight',sans-serif;font-size:22px}
+.tab .n{color:inherit}
+.item .d{display:none;font-size:14px;margin-top:4px;color:#4A5F62}
+.tab[aria-selected="true"]{color:#0C2B2E}
+.tab[aria-selected="true"] .n{color:#0F9A95}
+.item:has(.tab[aria-selected="true"]) .d{display:block}
+.tab:hover{color:#0C2B2E}
+.panel[hidden]{display:none !important}
+</style>
+</head>
+<body>
+<div id="top" style="font-family: Inter, system-ui, sans-serif; color: #4A5F62; font-size: 15px; line-height: 1.6; background: #F6F9F9">
+
+<!-- NAV -->
+<div class="wrap" style="padding-top: 20px">
+<nav class="card" style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; padding: 10px 10px 10px 16px; border-radius: 16px">
+<a href="#top" style="display: flex; align-items: center; gap: 10px; font-family: 'Inter Tight', sans-serif; font-weight: 600; font-size: 19px; color: #0C2B2E">
+<span style="width: 34px; height: 34px; border-radius: 9px; background: #0A4A4F; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5EEAD4" stroke-width="2.2" stroke-linecap="round"><path d="M4 18l5-6 4 4 7-9"/><path d="M15 7h5v5"/></svg></span>
+Strategy<span style="color: #0F9A95">-AI</span></a>
+<div style="display: flex; gap: 28px; flex-wrap: wrap; font-size: 14px; font-weight: 500">
+<a href="#why" data-tab="2" class="navlink">Resume Builder</a><a href="#analyzer" class="navlink">Resume Analyzer</a><a href="#interview" class="navlink">Mock Interview</a><a href="#why" data-tab="3" class="navlink">STAR Stories</a>
+</div>
+<div style="display: flex; align-items: center; gap: 18px">
+<a href="#" data-app="/login" class="navlink" style="font-size: 14px; font-weight: 500">Log in</a>
+<a href="#" data-app="/signup" class="btn" style="background: #0A4A4F; color: #FFFFFF; height: 44px">Start free<span class="chip" style="width: 32px; height: 32px"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M7 17L17 7M8 7h9v9"/></svg></span></a>
+</div>
+</nav>
+</div>
+
+<!-- HERO -->
+<section class="wrap" style="text-align: center; padding-top: 96px; padding-bottom: 72px">
+<div style="display: inline-flex; gap: 6px; padding: 4px; border-radius: 11px; background: #FFFFFF; border: 1px solid #E2ECEB">
+<span class="pill" style="background: #0E7C78; color: #FFFFFF"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 17l6-6 4 4 8-8"/></svg>AI career toolkit</span>
+<span class="pill" style="color: #0C2B2E">Resume, interview and STAR prep in one place</span>
+</div>
+<h1 style="margin: 28px auto 0; max-width: 860px; font-family: 'Inter Tight', sans-serif; font-weight: 500; font-size: 68px; line-height: 1.04; letter-spacing: -0.035em; color: #0C2B2E">Walk Into Every Interview with <span style="color: #0F9A95">AI-Powered</span> Preparation</h1>
+<p style="margin: 24px auto 0; max-width: 600px; font-size: 18px; line-height: 1.6">Build an ATS-friendly resume, tailor it to any job description, and rehearse with a live AI interviewer that asks role-specific questions and follows up in real time.</p>
+<div style="display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 36px">
+<a href="#" data-app="/signup" class="btn" style="background: #0A4A4F; color: #FFFFFF">Start free<span class="chip"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M7 17L17 7M8 7h9v9"/></svg></span></a>
+<a href="#" data-app="/dashboard/interview" class="btn" style="background: #FFFFFF; color: #0C2B2E; border: 1px solid #D5E3E2; padding-right: 20px">Try a mock interview<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="#14B8A6"><path d="M7 4l13 8-13 8z"/></svg></a>
+</div>
+<div style="margin-top: 36px; display: flex; flex-direction: column; align-items: center; gap: 10px">
+<div style="display: flex">
+<img src="images/avatar-1.jpg" alt="" width="44" height="44" style="width: 44px; height: 44px; border-radius: 50%; border: 3px solid #F6F9F9; object-fit: cover">
+<img src="images/avatar-2.jpg" alt="" width="44" height="44" style="width: 44px; height: 44px; border-radius: 50%; border: 3px solid #F6F9F9; object-fit: cover; margin-left: -12px">
+<img src="images/avatar-3.jpg" alt="" width="44" height="44" style="width: 44px; height: 44px; border-radius: 50%; border: 3px solid #F6F9F9; object-fit: cover; margin-left: -12px">
+<img src="images/avatar-4.jpg" alt="" width="44" height="44" style="width: 44px; height: 44px; border-radius: 50%; border: 3px solid #F6F9F9; object-fit: cover; margin-left: -12px">
+<img src="images/avatar-5.jpg" alt="" width="44" height="44" style="width: 44px; height: 44px; border-radius: 50%; border: 3px solid #F6F9F9; object-fit: cover; margin-left: -12px">
+</div>
+<p style="margin: 0; font-size: 14px; color: #5B7073">Sign in with Google or email. Free to start, no card needed.</p>
+</div>
+</section>
+
+<!-- DASHBOARD PREVIEW -->
+<section style="background: #0E7C78; background-image: repeating-linear-gradient(135deg, rgba(255,255,255,0.05) 0 2px, transparent 2px 22px); padding: 72px 0 88px">
+<div class="wrap">
+<div style="overflow-x: auto; border-radius: 20px">
+<div style="min-width: 960px; display: flex; background: #F6F9F9; border-radius: 20px; border: 6px solid rgba(255,255,255,0.35); overflow: hidden">
+<aside style="width: 220px; flex-shrink: 0; background: #FFFFFF; border-right: 1px solid #E2ECEB; padding: 20px 16px; display: flex; flex-direction: column; gap: 18px; font-size: 13px">
+<div style="display: flex; align-items: center; gap: 8px; font-family: 'Inter Tight', sans-serif; font-weight: 600; color: #0C2B2E; font-size: 15px"><span style="width: 24px; height: 24px; border-radius: 6px; background: #0A4A4F"></span>Strategy-AI</div>
+<a href="#" data-app="/dashboard/interview" class="btn" style="justify-content: center; height: 38px; padding: 0; border-radius: 9px; background: #0A4A4F; color: #FFFFFF; font-size: 13px">+ New interview</a>
+<div><div style="font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #5B7073; margin-bottom: 8px">Workspace</div>
+<div style="display: flex; flex-direction: column; gap: 2px">
+<a href="#" data-app="/dashboard" class="side" style="background: #E6F6F4; color: #0A4A4F; font-weight: 500">Dashboard</a><a href="#" data-app="/dashboard/resume/new" class="side">Resumes</a><a href="#" data-app="/dashboard/resume/analyze" class="side">Analyses</a><a href="#" data-app="/dashboard/interview" class="side">Mock interviews</a><a href="#" data-app="/dashboard/star" class="side">STAR stories</a></div></div>
+<div><div style="font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #5B7073; margin-bottom: 8px">Recent</div>
+<div style="display: flex; flex-direction: column; gap: 2px"><a href="#" data-app="/dashboard" class="side" style="color: #4A5F62">Product Analyst · Fintech</a><a href="#" data-app="/dashboard" class="side" style="color: #4A5F62">Data Scientist · E-commerce</a><a href="#" data-app="/dashboard" class="side" style="color: #4A5F62">PM Intern · SaaS</a></div></div>
+</aside>
+<div style="flex: 1; padding: 24px; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; justify-content: space-between; align-items: center">
+<div><div style="font-size: 12px; color: #5B7073">Welcome back</div><div style="font-family: 'Inter Tight', sans-serif; font-size: 20px; font-weight: 500; color: #0C2B2E">Ready for your next interview?</div></div>
+<a href="#" data-app="/dashboard/interview" class="pill lift" style="background: #FFFFFF; border: 1px solid #E2ECEB; color: #0C2B2E">View all sessions</a>
+</div>
+<div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px">
+<div class="card" style="padding: 14px 16px"><div style="font-size: 12px">Resumes built</div><div style="font-family: 'Inter Tight', sans-serif; font-size: 28px; color: #0C2B2E">6</div><div style="font-size: 11px; color: #0B6E6B">2 tailored this week</div></div>
+<div class="card" style="padding: 14px 16px"><div style="font-size: 12px">Mock interviews</div><div style="font-family: 'Inter Tight', sans-serif; font-size: 28px; color: #0C2B2E">14</div><div style="font-size: 11px; color: #0B6E6B">Last: yesterday</div></div>
+<div class="card" style="padding: 14px 16px"><div style="font-size: 12px">Average score</div><div style="font-family: 'Inter Tight', sans-serif; font-size: 28px; color: #0C2B2E">7.8<span style="font-size: 14px; color: #5B7073"> /10</span></div><div style="font-size: 11px; color: #0B6E6B">Up from 6.1</div></div>
+<div class="card" style="padding: 14px 16px"><div style="font-size: 12px">JD match</div><div style="font-family: 'Inter Tight', sans-serif; font-size: 28px; color: #0C2B2E">82%</div><div style="font-size: 11px; color: #0B6E6B">Product Analyst role</div></div>
+</div>
+<div class="card" style="padding: 16px">
+<div style="display: flex; justify-content: space-between; font-size: 13px; font-weight: 500; color: #0C2B2E; margin-bottom: 14px"><span>Interview skills</span><span style="color: #0B6E6B">Sample data</span></div>
+<div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px; font-size: 12px">
+<div><div style="display: flex; justify-content: space-between"><span>Structure</span><b style="color: #0C2B2E">84%</b></div><div class="bar" style="margin-top: 6px"><div style="width: 84%; height: 100%; background: #14B8A6"></div></div></div>
+<div><div style="display: flex; justify-content: space-between"><span>Clarity</span><b style="color: #0C2B2E">78%</b></div><div class="bar" style="margin-top: 6px"><div style="width: 78%; height: 100%; background: #14B8A6"></div></div></div>
+<div><div style="display: flex; justify-content: space-between"><span>Impact</span><b style="color: #0C2B2E">66%</b></div><div class="bar" style="margin-top: 6px"><div style="width: 66%; height: 100%; background: #14B8A6"></div></div></div>
+<div><div style="display: flex; justify-content: space-between"><span>Role fit</span><b style="color: #0C2B2E">81%</b></div><div class="bar" style="margin-top: 6px"><div style="width: 81%; height: 100%; background: #14B8A6"></div></div></div>
+<div><div style="display: flex; justify-content: space-between"><span>Confidence</span><b style="color: #0C2B2E">72%</b></div><div class="bar" style="margin-top: 6px"><div style="width: 72%; height: 100%; background: #14B8A6"></div></div></div>
+</div></div>
+<div style="font-size: 13px; font-weight: 500; color: #0C2B2E">Quick actions</div>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; font-size: 12px">
+<a href="#" data-app="/dashboard/resume/new" class="card lift" style="display: block; padding: 14px 16px; color: #4A5F62"><div style="font-size: 13px; font-weight: 500; color: #0C2B2E">Build a resume →</div>Step-by-step wizard, one-page ATS PDF.</a>
+<a href="#" data-app="/dashboard/resume/analyze" class="card lift" style="display: block; padding: 14px 16px; color: #4A5F62"><div style="font-size: 13px; font-weight: 500; color: #0C2B2E">Analyze against a JD →</div>Match score, skill gaps, prep plan.</a>
+<a href="#" data-app="/dashboard/interview" class="card lift" style="display: block; padding: 14px 16px; color: #4A5F62"><div style="font-size: 13px; font-weight: 500; color: #0C2B2E">Start a mock interview →</div>Answer by voice or text, get a scorecard.</a>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+
+<!-- FEATURES -->
+<section id="interview" class="wrap" style="padding-top: 112px; padding-bottom: 96px">
+<div style="display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 24px">
+<div style="max-width: 640px">
+<div style="display: inline-flex; gap: 6px; align-items: center"><span class="pill" style="background: #0E7C78; color: #FFFFFF">Mock interview</span><span class="pill" style="background: #FFFFFF; border: 1px solid #E2ECEB; color: #0C2B2E">Voice or text</span></div>
+<h2 class="h2" style="margin-top: 20px"><span style="color: #0F9A95">Human-Like</span> Interview Practice for Every Role</h2>
+<p style="margin: 16px 0 0; max-width: 520px">The AI interviewer asks one question at a time, digs into vague answers, and adapts to the role and level you are aiming for.</p>
+</div>
+<a href="#" data-app="/dashboard/interview" class="btn" style="background: #0A4A4F; color: #FFFFFF">Start an interview<span class="chip"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M7 17L17 7M8 7h9v9"/></svg></span></a>
+</div>
+<div style="margin-top: 64px; display: flex; align-items: center; justify-content: center; gap: 0; flex-wrap: wrap">
+<div class="card" style="width: 260px; padding: 22px; box-shadow: 0 12px 32px rgba(12,43,46,0.06)">
+<div style="width: 36px; height: 36px; border-radius: 10px; background: #E6F6F4; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0B6E6B" stroke-width="2" stroke-linecap="round"><path d="M21 12a8 8 0 01-11.6 7.1L4 20l1-4.6A8 8 0 1121 12z"/></svg></div>
+<div style="margin-top: 14px; font-weight: 600; color: #0C2B2E">Follow-up questions</div><div style="font-size: 14px">Probes for numbers, ownership and outcomes when an answer is thin.</div></div>
+<div style="width: 72px; height: 2px; background: repeating-linear-gradient(90deg, #9FD8D3 0 6px, transparent 6px 12px)"></div>
+<div style="position: relative; width: 300px; height: 300px; border-radius: 50%; background: #E6F6F4; border: 1px solid #C6E9E5; display: flex; align-items: center; justify-content: center">
+<img src="images/interview-call.jpg" alt="Candidate smiling while answering questions on a laptop video call" width="240" height="240" style="width: 240px; height: 240px; border-radius: 50%; object-fit: cover; object-position: 35% 30%; border: 4px solid #FFFFFF; box-shadow: 0 16px 40px rgba(12,43,46,0.14)">
+<span style="position: absolute; top: 34px; left: 22px; display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; border-radius: 8px; background: #FFFFFF; border: 1px solid #E2ECEB; font-size: 12px; font-weight: 600; color: #0C2B2E"><span style="width: 8px; height: 8px; border-radius: 50%; background: #E5484D"></span>Live</span>
+<div style="position: absolute; bottom: 18px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 10px; padding: 8px 14px; border-radius: 12px; background: #0A4A4F; color: #B7EDE7; font-size: 12px; white-space: nowrap">
+<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5EEAD4" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg>
+<span style="display: flex; align-items: center; gap: 3px"><span style="width: 3px; height: 8px; border-radius: 2px; background: #5EEAD4"></span><span style="width: 3px; height: 14px; border-radius: 2px; background: #5EEAD4"></span><span style="width: 3px; height: 18px; border-radius: 2px; background: #5EEAD4"></span><span style="width: 3px; height: 11px; border-radius: 2px; background: #5EEAD4"></span><span style="width: 3px; height: 15px; border-radius: 2px; background: #5EEAD4"></span></span>
+Listening…
+</div>
+</div>
+<div style="width: 72px; height: 2px; background: repeating-linear-gradient(90deg, #9FD8D3 0 6px, transparent 6px 12px)"></div>
+<div class="card" style="width: 260px; padding: 22px; box-shadow: 0 12px 32px rgba(12,43,46,0.06)">
+<div style="width: 36px; height: 36px; border-radius: 10px; background: #E6F6F4; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0B6E6B" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></div>
+<div style="margin-top: 14px; font-weight: 600; color: #0C2B2E">Scorecard at the end</div><div style="font-size: 14px">Scores per answer with what to fix before the real round.</div></div>
+</div>
+</section>
+
+<!-- INSIGHTS -->
+<section id="analyzer" style="background: #FFFFFF; border-top: 1px solid #E2ECEB; border-bottom: 1px solid #E2ECEB">
+<div class="wrap" style="padding-top: 96px; padding-bottom: 96px; display: flex; flex-wrap: wrap; gap: 64px; align-items: center">
+<div style="flex: 1 1 440px; min-width: 0">
+<div style="display: inline-flex; gap: 6px; align-items: center"><span class="pill" style="background: #0E7C78; color: #FFFFFF">Resume analyzer</span><span class="pill" style="background: #F6F9F9; border: 1px solid #E2ECEB; color: #0C2B2E">Built for real JDs</span></div>
+<h2 class="h2" style="margin-top: 20px">From Resume to <span style="color: #0F9A95">Clear Insights</span></h2>
+<p style="margin: 16px 0 0; max-width: 480px">Upload your resume with a job description. Get a match score, the skills you are missing, the questions you are likely to face and a plan to close the gap.</p>
+<div style="margin-top: 32px; display: flex; flex-direction: column; gap: 20px">
+<div style="display: flex; gap: 14px"><span style="width: 36px; height: 36px; flex-shrink: 0; border-radius: 10px; background: #E6F6F4; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0B6E6B" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/></svg></span><div><div style="font-weight: 600; color: #0C2B2E">Match score and keyword report</div><div style="font-size: 14px">See which JD keywords your resume hits and misses.</div></div></div>
+<div style="display: flex; gap: 14px"><span style="width: 36px; height: 36px; flex-shrink: 0; border-radius: 10px; background: #E6F6F4; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0B6E6B" stroke-width="2" stroke-linecap="round"><path d="M12 3v18M3 12h18"/></svg></span><div><div style="font-weight: 600; color: #0C2B2E">Skill gaps and resume fixes</div><div style="font-size: 14px">Concrete edits, not generic advice.</div></div></div>
+<div style="display: flex; gap: 14px"><span style="width: 36px; height: 36px; flex-shrink: 0; border-radius: 10px; background: #E6F6F4; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0B6E6B" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span><div><div style="font-weight: 600; color: #0C2B2E">Day-wise prep plan</div><div style="font-size: 14px">What to study each day until the interview.</div></div></div>
+</div>
+<a href="#" data-app="/dashboard/resume/analyze" class="btn" style="margin-top: 36px; background: #0A4A4F; color: #FFFFFF">Analyze my resume<span class="chip"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M7 17L17 7M8 7h9v9"/></svg></span></a>
+</div>
+<div style="flex: 1 1 440px; min-width: 0; background: #0E7C78; background-image: repeating-linear-gradient(135deg, rgba(255,255,255,0.05) 0 2px, transparent 2px 22px); border-radius: 24px; padding: 40px; display: flex; flex-direction: column; gap: 16px">
+<img src="images/resume-review.jpg" alt="Interviewer reading a printed resume across the table from a candidate" width="1200" height="760" style="width: 100%; height: 220px; object-fit: cover; border-radius: 16px; display: block">
+<div class="card" style="padding: 24px; display: flex; align-items: center; gap: 24px; margin-top: -56px; margin-left: 16px; margin-right: 16px; box-shadow: 0 16px 40px rgba(12,43,46,0.16)">
+<div style="width: 112px; height: 112px; flex-shrink: 0; border-radius: 50%; background: conic-gradient(#14B8A6 0 82%, #E2ECEB 82% 100%); display: flex; align-items: center; justify-content: center"><div style="width: 88px; height: 88px; border-radius: 50%; background: #FFFFFF; display: flex; align-items: center; justify-content: center; font-family: 'Inter Tight', sans-serif; font-size: 28px; color: #0C2B2E">82%</div></div>
+<div><div style="font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #5B7073">JD match</div><div style="font-family: 'Inter Tight', sans-serif; font-size: 22px; color: #0C2B2E">Product Analyst</div><div style="font-size: 13px">Strong on SQL and A/B testing. Missing: Tableau, stakeholder reporting.</div></div>
+</div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px">
+<div class="card" style="padding: 18px"><div style="font-size: 12px">Skill gaps</div><div style="font-family: 'Inter Tight', sans-serif; font-size: 32px; color: #0C2B2E">3</div><div style="font-size: 12px; color: #0B6E6B">With fixes for each</div></div>
+<div class="card" style="padding: 18px"><div style="font-size: 12px">Likely questions</div><div style="font-family: 'Inter Tight', sans-serif; font-size: 32px; color: #0C2B2E">12</div><div style="font-size: 12px; color: #0B6E6B">Practice them live</div></div>
+</div>
+</div>
+</div>
+</section>
+
+<!-- VIDEO -->
+<section class="wrap" style="padding-top: 112px">
+<a href="#" data-app="/dashboard/interview" class="lift" aria-label="Start a mock interview" style="position: relative; display: block; border-radius: 24px; overflow: hidden; color: #FFFFFF">
+<img src="images/video-call.jpg" alt="Candidate waving hello at the start of a video interview" width="1800" height="820" style="display: block; width: 100%; height: clamp(280px, 42vw, 520px); object-fit: cover; object-position: 55% 30%">
+<span style="position: absolute; inset: 0; background: linear-gradient(180deg, rgba(10,74,79,0) 45%, rgba(10,74,79,0.85) 100%)"></span>
+<span style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 76px; height: 76px; border-radius: 50%; background: rgba(255,255,255,0.92); display: flex; align-items: center; justify-content: center; box-shadow: 0 12px 32px rgba(12,43,46,0.25)"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="#0A4A4F"><path d="M8 5l12 7-12 7z"/></svg></span>
+<span style="position: absolute; left: 32px; right: 32px; bottom: 28px; display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 12px">
+<span><span style="display: block; font-family: 'Inter Tight', sans-serif; font-size: 28px; font-weight: 500; letter-spacing: -0.02em">Practice the real thing, out loud</span><span style="font-size: 15px; color: #D7F3EF">Voice answers, live follow-ups, a scorecard at the end.</span></span>
+<span style="display: inline-flex; align-items: center; height: 40px; padding: 0 16px; border-radius: 10px; background: #FFFFFF; color: #0A4A4F; font-size: 14px; font-weight: 500">Start a mock interview →</span>
+</span>
+</a>
+</section>
+
+<!-- WHY -->
+<section id="why" class="wrap" style="padding-top: 112px; padding-bottom: 112px">
+<div style="display: inline-flex; gap: 6px; align-items: center"><span class="pill" style="background: #0E7C78; color: #FFFFFF">Why Strategy-AI</span><span class="pill" style="background: #FFFFFF; border: 1px solid #E2ECEB; color: #0C2B2E">One toolkit, start to offer</span></div>
+<h2 class="h2" style="margin-top: 20px; max-width: 560px">Why Candidates Choose <span style="color: #0F9A95">Strategy-AI</span></h2>
+<div style="margin-top: 48px; display: flex; flex-wrap: wrap; gap: 64px; align-items: flex-start">
+<div role="tablist" aria-label="Strategy-AI tools" style="flex: 1 1 420px; min-width: 0; display: flex; flex-direction: column">
+<div class="item"><button class="tab" role="tab" id="tab-1" aria-controls="panel-1" aria-selected="true"><span class="t"><span class="n">01.</span> Live voice interviews</span></button><div class="d">Speak your answers out loud and hear the next question right away. <a href="#" data-app="/dashboard/interview">Open mock interview →</a></div></div>
+<div class="item"><button class="tab" role="tab" id="tab-2" aria-controls="panel-2" aria-selected="false"><span class="t"><span class="n">02.</span> ATS-ready resumes</span></button><div class="d">A step-by-step wizard turns your answers into a one-page A4 PDF, tailored to any job description. <a href="#" data-app="/dashboard/resume/new">Build a resume →</a></div></div>
+<div class="item"><button class="tab" role="tab" id="tab-3" aria-controls="panel-3" aria-selected="false"><span class="t"><span class="n">03.</span> STAR story builder</span></button><div class="d">Turn rough notes into a Situation, Task, Action, Result answer with a spoken script and score. <a href="#" data-app="/dashboard/star">Build a STAR story →</a></div></div>
+<div class="item" style="border-bottom: 0"><button class="tab" role="tab" id="tab-4" aria-controls="panel-4" aria-selected="false"><span class="t"><span class="n">04.</span> Everything in one dashboard</span></button><div class="d">Resumes with PDF download, analyses, interviews and stories in one place. <a href="#" data-app="/dashboard">Go to dashboard →</a></div></div>
+</div>
+<div style="flex: 1 1 420px; min-width: 0">
+<div class="panel" role="tabpanel" id="panel-2" aria-labelledby="tab-2" hidden style="background: #E6F6F4; border-radius: 24px; padding: 28px">
+<div class="card" style="padding: 24px; font-size: 13px">
+<div style="font-family: 'Inter Tight', sans-serif; font-size: 20px; color: #0C2B2E">[Your Name]</div>
+<div style="color: #5B7073">Product Analyst · [city] · [email]</div>
+<div style="height: 1px; background: #E2ECEB; margin: 14px 0"></div>
+<div class="lbl" style="font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #5B7073">Experience</div>
+<div style="margin-top: 6px; color: #0C2B2E; font-weight: 500">Analytics Intern · [Company]</div>
+<div>Ran a funnel analysis on mobile checkout and proposed a fix the team shipped.</div>
+<div style="margin-top: 16px; font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #5B7073">JD keywords</div>
+<div style="display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px">
+<span class="pill" style="height: 26px; background: #E6F6F4; color: #0B6E6B">SQL ✓</span><span class="pill" style="height: 26px; background: #E6F6F4; color: #0B6E6B">A/B testing ✓</span><span class="pill" style="height: 26px; background: #E6F6F4; color: #0B6E6B">Python ✓</span><span class="pill" style="height: 26px; background: #FFF4E5; color: #8A4B00">Tableau: missing</span>
+</div>
+</div>
+</div>
+<div class="panel" role="tabpanel" id="panel-3" aria-labelledby="tab-3" hidden style="background: #E6F6F4; border-radius: 24px; padding: 28px; display: flex; flex-direction: column; gap: 10px; font-size: 14px">
+<div class="card" style="padding: 14px 16px; display: flex; gap: 14px"><b style="font-family: 'Inter Tight', sans-serif; font-size: 22px; color: #0F9A95; width: 20px">S</b><div><div style="font-weight: 600; color: #0C2B2E">Situation</div>Mobile checkout drop-off spiked after a redesign.</div></div>
+<div class="card" style="padding: 14px 16px; display: flex; gap: 14px"><b style="font-family: 'Inter Tight', sans-serif; font-size: 22px; color: #0F9A95; width: 20px">T</b><div><div style="font-weight: 600; color: #0C2B2E">Task</div>Find the cause and recommend a fix within two weeks.</div></div>
+<div class="card" style="padding: 14px 16px; display: flex; gap: 14px"><b style="font-family: 'Inter Tight', sans-serif; font-size: 22px; color: #0F9A95; width: 20px">A</b><div><div style="font-weight: 600; color: #0C2B2E">Action</div>Ran a funnel analysis, found a hidden payment step, tested a shorter flow.</div></div>
+<div class="card" style="padding: 14px 16px; display: flex; gap: 14px"><b style="font-family: 'Inter Tight', sans-serif; font-size: 22px; color: #0F9A95; width: 20px">R</b><div><div style="font-weight: 600; color: #0C2B2E">Result</div>[Add the measured result: the builder asks for it.]</div></div>
+</div>
+<div class="panel" role="tabpanel" id="panel-4" aria-labelledby="tab-4" hidden style="background: #E6F6F4; border-radius: 24px; padding: 28px; display: flex; flex-direction: column; gap: 10px; font-size: 14px">
+<a href="#" data-app="/dashboard/resume/new" class="card lift" style="padding: 16px; display: flex; justify-content: space-between; color: #0C2B2E"><span><b style="font-weight: 600">Resumes</b><br><span style="color: #5B7073">Download any version as PDF</span></span><span aria-hidden="true">→</span></a>
+<a href="#" data-app="/dashboard/resume/analyze" class="card lift" style="padding: 16px; display: flex; justify-content: space-between; color: #0C2B2E"><span><b style="font-weight: 600">Analyses</b><br><span style="color: #5B7073">Match scores and prep plans</span></span><span aria-hidden="true">→</span></a>
+<a href="#" data-app="/dashboard/interview" class="card lift" style="padding: 16px; display: flex; justify-content: space-between; color: #0C2B2E"><span><b style="font-weight: 600">Mock interviews</b><br><span style="color: #5B7073">Scorecards from every session</span></span><span aria-hidden="true">→</span></a>
+<a href="#" data-app="/dashboard/star" class="card lift" style="padding: 16px; display: flex; justify-content: space-between; color: #0C2B2E"><span><b style="font-weight: 600">STAR stories</b><br><span style="color: #5B7073">Scripts ready to rehearse</span></span><span aria-hidden="true">→</span></a>
+</div>
+<div class="panel" role="tabpanel" id="panel-1" aria-labelledby="tab-1" style="background: #E6F6F4; border-radius: 24px; padding: 28px; display: flex; flex-direction: column; gap: 14px; font-size: 14px">
+<div class="card" style="padding: 14px 16px; max-width: 360px; border-radius: 14px 14px 14px 4px"><div style="font-size: 12px; font-weight: 600; color: #0B6E6B">AI interviewer</div>Tell me about a time you used data to change a product decision.</div>
+<div style="align-self: flex-end; max-width: 360px; padding: 14px 16px; background: #0A4A4F; color: #E6F6F4; border-radius: 14px 14px 4px 14px"><div style="font-size: 12px; font-weight: 600; color: #5EEAD4">You</div>In my internship I noticed checkout drop-off spiked on mobile, so I ran a funnel analysis…</div>
+<div class="card" style="padding: 14px 16px; max-width: 360px; border-radius: 14px 14px 14px 4px"><div style="font-size: 12px; font-weight: 600; color: #0B6E6B">AI interviewer</div>Good start. What did the drop-off fall to after the change, and what was your part in shipping it?</div>
+<form id="try-form" style="display: flex; align-items: center; gap: 10px; background: #FFFFFF; border: 1px solid #C6E9E5; border-radius: 12px; padding: 6px 6px 6px 16px">
+<label for="try-input" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Your answer</label>
+<input id="try-input" type="text" placeholder="Type your answer, then press Enter…" style="flex: 1; min-width: 0; border: 0; outline-offset: 6px; font: inherit; color: #0C2B2E; background: transparent">
+<button type="submit" class="chip btn" aria-label="Continue this interview in Strategy-AI" style="border: 0; padding: 0; cursor: pointer; background: #0A4A4F"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5EEAD4" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg></button>
+</form>
+<div style="font-size: 12px; color: #5B7073">Sending opens a real mock interview in Strategy-AI.</div>
+</div>
+</div>
+</div>
+</section>
+
+<!-- CTA -->
+<section class="wrap" style="padding-bottom: 96px">
+<div style="background: #0A4A4F; background-image: repeating-linear-gradient(135deg, rgba(255,255,255,0.04) 0 2px, transparent 2px 22px); border-radius: 28px; padding: 72px 48px; text-align: center">
+<h2 class="h2" style="color: #FFFFFF; max-width: 680px; margin: 0 auto">Your next interview is closer than you think. <span style="color: #5EEAD4">Prepare for it today.</span></h2>
+<div style="display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 32px">
+<a href="#" data-app="/signup" class="btn" style="background: #FFFFFF; color: #0A4A4F">Start free<span class="chip"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M7 17L17 7M8 7h9v9"/></svg></span></a>
+<a href="#" data-app="/dashboard/resume/new" class="btn" style="color: #FFFFFF; border: 1px solid rgba(255,255,255,0.3); padding-right: 20px">Build my resume</a>
+</div>
+</div>
+</section>
+
+<footer style="border-top: 1px solid #E2ECEB; background: #FFFFFF">
+<div class="wrap" style="padding-top: 28px; padding-bottom: 28px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 16px; font-size: 14px">
+<span style="font-family: 'Inter Tight', sans-serif; font-weight: 600; color: #0C2B2E">Strategy<span style="color: #0F9A95">-AI</span></span>
+<div style="display: flex; gap: 24px; flex-wrap: wrap"><a href="#top">Back to top</a><a href="#" data-app="/login">Log in</a><a href="#" data-app="/signup">Sign up</a><a href="#" data-app="/dashboard">Dashboard</a></div>
+</div>
+</footer>
+</div>
+<script>
+// Where the buttons send people. Use 'http://localhost:3000' while `npm run dev` is running.
+const APP_URL = 'https://strategy-ai-lac.vercel.app';
+
+document.querySelectorAll('[data-app]').forEach(function (a) {
+  a.href = APP_URL + a.getAttribute('data-app');
+});
+
+const tabs = Array.from(document.querySelectorAll('.tab'));
+function selectTab(n) {
+  tabs.forEach(function (t, i) {
+    const on = i + 1 === n;
+    t.setAttribute('aria-selected', on ? 'true' : 'false');
+    t.tabIndex = on ? 0 : -1;
+    document.getElementById('panel-' + (i + 1)).hidden = !on;
+  });
+}
+tabs.forEach(function (t, i) {
+  t.addEventListener('click', function (e) {
+    selectTab(i + 1);
+  });
+  t.addEventListener('keydown', function (e) {
+    if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+    e.preventDefault();
+    const next = (i + (e.key === 'ArrowDown' ? 1 : tabs.length - 1)) % tabs.length;
+    selectTab(next + 1);
+    tabs[next].focus();
+  });
+});
+selectTab(1);
+
+document.querySelectorAll('a[data-tab]').forEach(function (a) {
+  a.addEventListener('click', function () { selectTab(Number(a.getAttribute('data-tab'))); });
+});
+
+document.getElementById('try-form').addEventListener('submit', function (e) {
+  e.preventDefault();
+  window.location.href = APP_URL + '/dashboard/interview';
+});
+</script>
+</body>
+</html>

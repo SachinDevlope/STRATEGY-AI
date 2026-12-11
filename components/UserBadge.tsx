@@ -28,17 +28,17 @@ export default function UserBadge({
           alt=""
           width={32}
           height={32}
-          className="w-8 h-8 rounded-full object-cover border border-outline-variant/60 shrink-0"
+          className="w-8 h-8 rounded-full object-cover border border-outline-variant shrink-0"
         />
       ) : (
         <span
           aria-hidden
-          className="w-8 h-8 rounded-full shrink-0 flex items-center justify-center bg-primary-container/15 border border-primary-container/40 text-primary-fixed font-label-caps text-label-caps"
+          className="w-8 h-8 rounded-full shrink-0 flex items-center justify-center bg-mint border border-mint-line text-primary-container text-[13px] font-semibold"
         >
           {initials(name, email)}
         </span>
       )}
-      <span className="hidden md:block text-body-sm text-on-surface truncate max-w-[140px]">
+      <span className="hidden md:block text-body-sm font-medium text-ink truncate max-w-[140px]">
         {label}
       </span>
     </span>

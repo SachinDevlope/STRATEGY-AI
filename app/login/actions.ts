@@ -5,6 +5,7 @@ import { signIn } from "@/auth";
 import { UserError } from "@/lib/errors";
 import { clientIp, rateLimit } from "@/lib/rate-limit";
 import { normalizeEmail } from "@/lib/users";
+import { safeCallbackUrl } from "@/lib/safe-redirect";
 
 /** Form state. `error: null` = nothing failed yet. */
 export type CredentialsFormState = { error: string | null };
@@ -15,7 +16,7 @@ export async function loginWithPassword(
 ): Promise<CredentialsFormState> {
   const email = normalizeEmail(String(formData.get("email") ?? ""));
   const password = String(formData.get("password") ?? "");
-  const callbackUrl = String(formData.get("callbackUrl") || "/dashboard");
+  const callbackUrl = safeCallbackUrl(formData.get("callbackUrl"));
 
   if (!email || !password) {
     return { error: "Enter your email and password." };

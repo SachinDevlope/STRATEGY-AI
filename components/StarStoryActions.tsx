@@ -1,14 +1,19 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { deleteStarStoryAction } from "@/app/dashboard/star/actions";
-
-const OUTLINE_BUTTON =
-  "border border-outline-variant text-on-surface-variant px-4 py-2 rounded font-label-caps text-label-caps uppercase hover:border-primary-container hover:text-primary-container transition-colors flex items-center gap-2 disabled:opacity-60";
+import ConfirmDialog from "@/components/ConfirmDialog";
 
 export function CopyAnswerButton({ text }: { text: string }) {
   const [state, setState] = useState<"idle" | "copied" | "failed">("idle");
+
+  // "Copied" goes back to "Copy" after a moment, so it can be pressed again.
+  useEffect(() => {
+    if (state !== "copied") return;
+    const timer = setTimeout(() => setState("idle"), 2000);
+    return () => clearTimeout(timer);
+  }, [state]);
 
   async function copy() {
     try {
@@ -22,15 +27,24 @@ export function CopyAnswerButton({ text }: { text: string }) {
   }
 
   return (
-    <div className="flex flex-col items-end gap-1">
-      <button type="button" onClick={copy} className={OUTLINE_BUTTON}>
-        <span aria-hidden="true" className="material-symbols-outlined text-[18px]">
+    <div className="flex flex-col items-start sm:items-end gap-1 shrink-0">
+      <button
+        type="button"
+        onClick={copy}
+        className={`h-11 inline-flex items-center gap-2 px-4 rounded-lg border text-body-sm font-medium transition-colors ${
+          state === "copied"
+            ? "border-surface-tint bg-mint text-primary-container"
+            : "border-outline-variant bg-white text-ink hover:bg-surface-container"
+        }`}
+      >
+        <span aria-hidden className="material-symbols-outlined text-[18px] text-primary-fixed">
           {state === "copied" ? "check" : "content_copy"}
         </span>
-        {state === "copied" ? "Copied" : "Copy"}
+        {state === "copied" ? "Copied" : "Copy answer"}
       </button>
       <span role="status" className="text-body-sm text-on-surface-variant">
-        {state === "failed" && "Copy failed — select the text and copy it manually."}
+        {state === "copied" && <span className="sr-only">Answer copied to the clipboard.</span>}
+        {state === "failed" && "Copy failed. Select the text and copy it manually."}
       </span>
     </div>
   );
@@ -40,9 +54,10 @@ export function DeleteStoryButton({ storyId }: { storyId: string }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [confirming, setConfirming] = useState(false);
 
   async function remove() {
-    if (!window.confirm("Delete this story? This cannot be undone.")) return;
+    setConfirming(false);
     setBusy(true);
     setError(null);
     try {
@@ -61,14 +76,24 @@ export function DeleteStoryButton({ storyId }: { storyId: string }) {
 
   return (
     <div className="flex flex-col gap-1">
+      <ConfirmDialog
+        open={confirming}
+        tone="danger"
+        icon="delete"
+        title="Delete this story?"
+        body="The story and its feedback are removed for good. This can’t be undone."
+        confirmLabel="Delete story"
+        onCancel={() => setConfirming(false)}
+        onConfirm={() => void remove()}
+      />
       <button
         type="button"
-        onClick={remove}
+        onClick={() => setConfirming(true)}
         disabled={busy}
-        className={`${OUTLINE_BUTTON} hover:!border-error hover:!text-error`}
+        className="self-start h-11 inline-flex items-center gap-2 px-3 -ml-3 rounded-lg text-body-sm font-medium text-error hover:bg-error-container disabled:opacity-60 disabled:cursor-wait transition-colors"
       >
-        <span aria-hidden="true" className="material-symbols-outlined text-[18px]">delete</span>
-        {busy ? "Deleting…" : "Delete"}
+        <span aria-hidden className="material-symbols-outlined text-[18px]">delete</span>
+        {busy ? "Deleting…" : "Delete this story"}
       </button>
       {error && (
         <p role="alert" className="text-body-sm text-error">

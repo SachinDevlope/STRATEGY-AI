@@ -7,25 +7,34 @@ import CredentialsForm from "@/components/CredentialsForm";
 import GoogleSignInButton from "@/components/GoogleSignInButton";
 import OrDivider from "@/components/OrDivider";
 import { MIN_PASSWORD_LENGTH } from "@/lib/users";
+import { safeCallbackUrl } from "@/lib/safe-redirect";
 import { signUpWithPassword } from "./actions";
 
 export const metadata: Metadata = {
-  title: "Sign Up — Strategy-AI",
+  title: "Sign up — Strategy-AI",
 };
 
-export default async function SignupPage() {
+export default async function SignupPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ callbackUrl?: string }>;
+}) {
   // currentUserId() also rejects a password session that was revoked.
   if (await currentUserId()) redirect("/dashboard");
 
+  const callbackUrl = safeCallbackUrl((await searchParams).callbackUrl);
+  const loginHref =
+    callbackUrl === "/dashboard" ? "/login" : `/login?callbackUrl=${encodeURIComponent(callbackUrl)}`;
+
   return (
     <AuthShell
-      eyebrow="Free forever"
+      eyebrow="Get started"
       title="Create your Strategy-AI account"
-      subtitle="Build an ATS-ready resume in 2 minutes and run your first live AI mock interview today."
+      subtitle="Build an ATS-friendly resume, check it against a job description and practise with a live AI interviewer."
       footer={
         <>
           Already have an account?{" "}
-          <Link href="/login" className="text-primary hover:underline">
+          <Link href={loginHref} className="font-medium text-primary-fixed underline-offset-4 hover:underline">
             Log in
           </Link>
         </>
@@ -35,12 +44,13 @@ export default async function SignupPage() {
         <CredentialsForm
           mode="signup"
           action={signUpWithPassword}
+          callbackUrl={callbackUrl}
           minPasswordLength={MIN_PASSWORD_LENGTH}
         />
 
         <OrDivider />
 
-        <GoogleSignInButton label="Sign up with Google" />
+        <GoogleSignInButton label="Sign up with Google" callbackUrl={callbackUrl} />
       </div>
     </AuthShell>
   );

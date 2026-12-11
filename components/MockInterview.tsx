@@ -6,6 +6,7 @@ import {
   answerInterviewAction,
   finishInterviewAction,
 } from "@/app/dashboard/interview/actions";
+import ConfirmDialog from "@/components/ConfirmDialog";
 import { LoadingOverlay } from "@/components/LoadingScreen";
 import { useVoiceInput } from "@/components/useVoiceInput";
 import { MAX_ANSWER_CHARS, type TurnKind } from "@/lib/mock-interview";
@@ -37,6 +38,7 @@ export default function MockInterview({
   const [finishing, setFinishing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [announcement, setAnnouncement] = useState("");
+  const [confirmEnd, setConfirmEnd] = useState(false);
 
   const [ttsSupported, setTtsSupported] = useState(false);
   const [readAloud, setReadAloud] = useState(false);
@@ -83,6 +85,14 @@ export default function MockInterview({
     endRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
   }, [messages.length, sending]);
 
+  // Tell screen-reader users when the mic turns on and off.
+  const wasRecording = useRef(false);
+  useEffect(() => {
+    if (voice.active === wasRecording.current) return;
+    wasRecording.current = voice.active;
+    setAnnouncement(voice.active ? "Recording. Speak your answer." : "Recording stopped.");
+  }, [voice.active]);
+
   // An interview that reached its closing line but was never scored.
   useEffect(() => {
     if (done && !autoFinishStarted.current) {
@@ -125,7 +135,7 @@ export default function MockInterview({
     const content = answer.trim();
     if (!content || busy || done) return;
     if (content.length > MAX_ANSWER_CHARS) {
-      setError("That answer is too long — tighten it up, as you would in a real interview.");
+      setError("That answer is too long. Tighten it up, as you would in a real interview.");
       return;
     }
 
@@ -157,7 +167,8 @@ export default function MockInterview({
       rollback("Could not reach the server. Check your connection and send again.");
     } finally {
       setSending(false);
-      textareaRef.current?.focus();
+      // Refocusing on touch screens pops the keyboard over the new question.
+      if (window.matchMedia("(pointer: fine)").matches) textareaRef.current?.focus();
     }
   }
 
@@ -182,103 +193,125 @@ export default function MockInterview({
 
   function endEarly() {
     if (!answered) {
-      setError("Answer at least one question first — there is nothing to score yet.");
+      setError("Answer at least one question first. There is nothing to score yet.");
       return;
     }
-    if (
-      !done &&
-      answered < questionCount &&
-      !window.confirm(
-        `You have answered ${answered} of ${questionCount} questions. End now and get scored on those?`
-      )
-    ) {
+    // Ending before the last question deserves a second look.
+    if (!done && answered < questionCount) {
+      setConfirmEnd(true);
       return;
     }
     void finish();
   }
 
+  const questionNumber = Math.max(1, Math.min(asked, questionCount));
+
   return (
     <div className="flex flex-col gap-6">
+      <ConfirmDialog
+        open={confirmEnd}
+        icon="flag"
+        title="End the interview now?"
+        body={`You have answered ${answered} of ${questionCount} questions. Your scorecard will cover only those.`}
+        confirmLabel="End and get scorecard"
+        cancelLabel="Keep going"
+        onCancel={() => setConfirmEnd(false)}
+        onConfirm={() => {
+          setConfirmEnd(false);
+          void finish();
+        }}
+      />
+
       {finishing && (
         <LoadingOverlay
           heading="Scoring your interview"
-          message="Going through every answer. This takes up to a minute — keep this tab open."
+          message="Going through every answer. This can take up to a minute. Keep this tab open."
           icon="grading"
-          status="Scoring"
           steps={[
             { label: "Collecting your answers", state: "done" },
             { label: "Writing the scorecard", state: "active" },
           ]}
-          meta={[]}
         />
       )}
 
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-outline-variant/30 pb-4">
-        <div className="min-w-0">
-          <p className="text-label-caps text-primary uppercase">
-            {done
-              ? "Interview finished"
-              : `Question ${Math.max(1, Math.min(asked, questionCount))} of ${questionCount}`}
-          </p>
-          <h1 className="text-headline-lg-mobile md:text-headline-lg text-on-surface break-words">
-            {role}
-          </h1>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          {ttsSupported && (
+      <header className="flex flex-col gap-4">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+          <div className="min-w-0 flex flex-col gap-1">
+            <p className="text-body-sm font-medium text-primary-fixed">
+              {done ? "Interview finished" : `Question ${questionNumber} of ${questionCount}`}
+            </p>
+            <h1 className="font-display text-[28px] md:text-[34px] leading-tight tracking-[-0.03em] text-ink break-words">
+              {role}
+            </h1>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {ttsSupported && (
+              <button
+                type="button"
+                aria-pressed={readAloud}
+                onClick={toggleReadAloud}
+                className={`h-11 flex items-center gap-2 px-3.5 rounded-lg border text-body-sm font-medium transition-colors ${
+                  readAloud
+                    ? "border-surface-tint text-primary-container bg-mint"
+                    : "border-outline-variant bg-white text-ink hover:bg-surface-container"
+                }`}
+              >
+                <span aria-hidden className="material-symbols-outlined text-[18px] text-primary-fixed">
+                  {readAloud ? "volume_up" : "volume_off"}
+                </span>
+                Read questions aloud
+              </button>
+            )}
             <button
               type="button"
-              aria-pressed={readAloud}
-              onClick={toggleReadAloud}
-              className={`flex items-center gap-2 px-3 py-2 rounded-lg border text-body-sm transition-colors ${
-                readAloud
-                  ? "border-primary text-primary bg-primary/5"
-                  : "border-outline-variant/60 text-on-surface-variant hover:text-on-surface"
-              }`}
+              onClick={endEarly}
+              disabled={busy}
+              className="h-11 flex items-center gap-2 px-3.5 rounded-lg border border-outline-variant bg-white text-body-sm font-medium text-ink hover:bg-surface-container disabled:opacity-40 transition-colors"
             >
-              <span aria-hidden className="material-symbols-outlined text-[18px]">
-                {readAloud ? "volume_up" : "volume_off"}
+              <span aria-hidden className="material-symbols-outlined text-[18px] text-primary-fixed">
+                flag
               </span>
-              Read questions aloud
+              End and get scorecard
             </button>
-          )}
-          <button
-            type="button"
-            onClick={endEarly}
-            disabled={busy}
-            className="flex items-center gap-2 px-3 py-2 rounded-lg border border-outline-variant/60 text-body-sm text-on-surface-variant hover:text-on-surface hover:border-primary/60 disabled:opacity-40 transition-colors"
-          >
-            <span aria-hidden className="material-symbols-outlined text-[18px]">
-              stop_circle
-            </span>
-            End interview &amp; get scorecard
-          </button>
+          </div>
         </div>
-      </div>
+        {/* Interview progress */}
+        <div className="h-1.5 rounded-full bg-mint overflow-hidden" aria-hidden>
+          <div
+            className="h-full bg-surface-tint rounded-full transition-[width] duration-500"
+            style={{ width: `${done ? 100 : Math.round((Math.min(answered, questionCount) / questionCount) * 100)}%` }}
+          />
+        </div>
+      </header>
 
-      <ol className="flex flex-col gap-4" aria-label="Interview transcript">
-        {messages.map((message, index) => (
-          <li
-            key={index}
-            className={`flex ${message.role === "candidate" ? "justify-end" : "justify-start"}`}
-          >
-            <Bubble message={message} />
-          </li>
-        ))}
-        {sending && (
-          <li className="flex justify-start">
-            <div className="rounded-xl rounded-tl-sm border border-outline-variant/40 bg-surface-container-low px-4 py-3 flex items-center gap-2 text-body-sm text-on-surface-variant">
-              <span aria-hidden className="flex gap-1">
-                <span className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse" />
-                <span className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse [animation-delay:150ms]" />
-                <span className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse [animation-delay:300ms]" />
-              </span>
-              Interviewer is thinking…
-            </div>
-          </li>
-        )}
-      </ol>
-      <div ref={endRef} />
+      <div className="rounded-2xl bg-mint border border-mint-line p-3 sm:p-5">
+        <ol className="flex flex-col gap-3" aria-label="Interview transcript">
+          {messages.map((message, index) => (
+            <li
+              key={index}
+              className={`flex ${message.role === "candidate" ? "justify-end" : "justify-start"}`}
+            >
+              <Bubble message={message} />
+            </li>
+          ))}
+          {sending && (
+            <li className="flex justify-start">
+              <div
+                role="status"
+                className="rounded-xl rounded-bl-sm bg-white border border-[#E2ECEB] px-4 py-3 flex items-center gap-2.5 text-body-sm text-on-surface-variant"
+              >
+                <span aria-hidden className="flex gap-1">
+                  <span className="w-1.5 h-1.5 rounded-full bg-surface-tint animate-pulse" />
+                  <span className="w-1.5 h-1.5 rounded-full bg-surface-tint animate-pulse [animation-delay:150ms]" />
+                  <span className="w-1.5 h-1.5 rounded-full bg-surface-tint animate-pulse [animation-delay:300ms]" />
+                </span>
+                Interviewer is thinking…
+              </div>
+            </li>
+          )}
+        </ol>
+        <div ref={endRef} />
+      </div>
 
       <div aria-live="polite" className="sr-only">
         {announcement}
@@ -286,102 +319,113 @@ export default function MockInterview({
 
       {done ? (
         !finishing && (
-          <div className="flex flex-col gap-3 rounded-xl border border-outline-variant/60 p-4">
-            <p className="text-body-sm text-on-surface-variant">
-              The interview is over. Your scorecard is ready to be written.
-            </p>
+          <div className="glass-panel rounded-xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="flex flex-col gap-0.5">
+              <p className="text-body-md font-medium text-ink">That&rsquo;s the end of the interview</p>
+              <p className="text-body-sm text-on-surface-variant">
+                Get your scorecard to see how each answer landed.
+              </p>
+            </div>
             <button
               type="button"
               onClick={() => void finish()}
-              className="self-start px-6 py-3 rounded-lg bg-primary text-on-primary font-semibold text-body-md hover:bg-primary-fixed transition-colors"
+              className="h-12 shrink-0 px-6 rounded-lg bg-primary text-on-primary font-medium btn-glow text-body-md hover:bg-primary-fixed transition-colors"
             >
               Get my scorecard
             </button>
           </div>
         )
       ) : (
-        <div className="flex flex-col gap-3">
-          <label htmlFor="interview-answer" className="text-body-md font-bold text-on-surface">
-            Your answer
-          </label>
-          <textarea
-            id="interview-answer"
-            ref={textareaRef}
-            value={answer}
-            rows={5}
-            maxLength={MAX_ANSWER_CHARS}
-            disabled={busy}
-            readOnly={voice.active}
-            aria-describedby="interview-answer-hint"
-            placeholder={voice.active ? "Listening… start speaking." : "Answer as you would out loud, or press Speak."}
-            onChange={(event) => setAnswer(event.target.value)}
-            onKeyDown={(event) => {
-              if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) {
-                event.preventDefault();
-                void send();
-              }
-            }}
-            className="w-full bg-surface-container-lowest border border-outline-variant/60 focus:border-primary focus:outline-none rounded-xl p-4 text-body-md text-on-surface placeholder:text-on-surface-variant/40 resize-y transition-colors disabled:opacity-60"
-          />
-          <p id="interview-answer-hint" className="text-body-sm text-on-surface-variant/60">
-            {voice.supported === false
-              ? "This browser can't record audio — type your answer instead. "
-              : voice.active && voice.mode === "phrases"
-                ? "Text appears after each short pause. "
-                : voice.active
-                  ? "Press Stop when you're done, then edit if needed. "
-                  : ""}
-            Ctrl+Enter (⌘+Enter on Mac) to send.
-          </p>
-
-          {error && (
-            <p role="alert" className="text-body-sm text-error">
-              {error}
+        // Sticky so the answer box stays in reach while the transcript grows.
+        <div className="sticky bottom-0 z-10 -mx-margin-mobile px-margin-mobile md:mx-0 md:px-0 pb-4 pt-2 bg-gradient-to-t from-background via-background to-background/0">
+          <div className="glass-panel rounded-xl p-3 sm:p-4 flex flex-col gap-3 shadow-[0_8px_24px_rgba(12,43,46,0.08)]">
+            <label htmlFor="interview-answer" className="text-body-sm font-medium text-ink">
+              Your answer
+            </label>
+            <textarea
+              id="interview-answer"
+              ref={textareaRef}
+              value={answer}
+              rows={4}
+              maxLength={MAX_ANSWER_CHARS}
+              disabled={busy}
+              readOnly={voice.active}
+              aria-describedby={error ? "interview-answer-error interview-answer-hint" : "interview-answer-hint"}
+              aria-invalid={error ? true : undefined}
+              placeholder={voice.active ? "Listening… start speaking." : "Answer as you would out loud, or press Speak."}
+              onChange={(event) => setAnswer(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) {
+                  event.preventDefault();
+                  void send();
+                }
+              }}
+              className="w-full bg-white border border-outline-variant focus:border-surface-tint focus:outline-none rounded-lg p-3.5 text-body-md text-on-surface placeholder:text-outline resize-y transition-colors disabled:opacity-60"
+            />
+            <p id="interview-answer-hint" className="text-body-sm text-on-surface-variant">
+              {voice.supported === false
+                ? "This browser can’t record audio, so type your answer instead. "
+                : voice.active && voice.mode === "phrases"
+                  ? "Text appears after each short pause. "
+                  : voice.active
+                    ? "Press Stop when you’re done, then edit if needed. "
+                    : ""}
+              <span className="hidden md:inline">Ctrl+Enter (⌘+Enter on Mac) to send.</span>
             </p>
-          )}
 
-          <div className="flex items-center justify-between gap-3">
-            {voice.supported !== false ? (
+            {error && (
+              <p id="interview-answer-error" role="alert" className="text-body-sm text-error flex items-start gap-1.5">
+                <span aria-hidden className="material-symbols-outlined text-[18px] mt-px">error</span>
+                {error}
+              </p>
+            )}
+
+            <div className="flex items-center justify-between gap-3">
+              {voice.supported !== false ? (
+                <button
+                  type="button"
+                  onClick={toggleVoice}
+                  disabled={busy || voice.supported === null || (!voice.active && voice.pending > 0)}
+                  aria-pressed={voice.active}
+                  className={`h-11 flex items-center gap-2 px-4 rounded-lg border text-body-sm font-medium transition-colors disabled:opacity-40 ${
+                    voice.active
+                      ? "border-surface-tint text-primary-container bg-mint"
+                      : "border-outline-variant bg-white text-ink hover:bg-surface-container"
+                  }`}
+                >
+                  {voice.active ? (
+                    <span aria-hidden className="relative flex w-2.5 h-2.5">
+                      <span className="absolute inset-0 rounded-full bg-surface-tint opacity-60 animate-ping motion-reduce:animate-none" />
+                      <span className="relative w-2.5 h-2.5 rounded-full bg-surface-tint" />
+                    </span>
+                  ) : (
+                    <span aria-hidden className="material-symbols-outlined text-[20px] text-primary-fixed">
+                      {voice.pending ? "hourglass_top" : "mic"}
+                    </span>
+                  )}
+                  <span className="tabular-nums">
+                    {voice.active
+                      ? `Stop recording · ${formatSeconds(voice.seconds)} / ${formatSeconds(voice.maxSeconds)}`
+                      : voice.pending
+                        ? "Finishing…"
+                        : "Speak"}
+                  </span>
+                </button>
+              ) : (
+                <span />
+              )}
               <button
                 type="button"
-                onClick={toggleVoice}
-                disabled={busy || voice.supported === null || (!voice.active && voice.pending > 0)}
-                aria-pressed={voice.active}
-                aria-label={voice.active ? "Stop voice input" : "Answer out loud"}
-                className={`flex items-center gap-2 px-4 py-3 rounded-lg border text-body-sm transition-colors disabled:opacity-40 ${
-                  voice.active
-                    ? "border-error text-error bg-error/10"
-                    : "border-outline-variant/60 text-on-surface-variant hover:text-on-surface hover:border-primary/60"
-                }`}
+                onClick={() => void send()}
+                disabled={busy || voiceBusy || !answer.trim()}
+                className="h-11 flex items-center gap-2 px-5 rounded-lg bg-primary text-on-primary font-medium btn-glow text-body-md hover:bg-primary-fixed disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
               >
-                <span
-                  aria-hidden
-                  className={`material-symbols-outlined text-[20px] ${voice.active ? "animate-pulse" : ""}`}
-                >
-                  {voice.active ? "stop" : voice.pending ? "hourglass_top" : "mic"}
-                </span>
-                <span>
-                  {voice.active
-                    ? `Stop · ${formatSeconds(voice.seconds)} / ${formatSeconds(voice.maxSeconds)}`
-                    : voice.pending
-                      ? "Finishing…"
-                      : "Speak"}
+                {sending ? "Sending…" : "Send"}
+                <span aria-hidden className="material-symbols-outlined text-[20px]">
+                  send
                 </span>
               </button>
-            ) : (
-              <span />
-            )}
-            <button
-              type="button"
-              onClick={() => void send()}
-              disabled={busy || voiceBusy || !answer.trim()}
-              className="flex items-center gap-2 px-6 py-3 rounded-lg bg-primary text-on-primary font-semibold text-body-md hover:bg-primary-fixed disabled:opacity-60 transition-colors"
-            >
-              {sending ? "Sending…" : "Send"}
-              <span aria-hidden className="material-symbols-outlined text-[20px]">
-                send
-              </span>
-            </button>
+            </div>
           </div>
         </div>
       )}
@@ -399,16 +443,14 @@ function Bubble({ message }: { message: ChatMessage }) {
   const interviewer = message.role === "interviewer";
   return (
     <div
-      className={`max-w-[85%] md:max-w-[75%] rounded-xl px-4 py-3 flex flex-col gap-1 ${
+      className={`max-w-[90%] md:max-w-[75%] rounded-xl px-4 py-3.5 flex flex-col gap-1 ${
         interviewer
-          ? "rounded-tl-sm border border-outline-variant/40 bg-surface-container-low text-on-surface"
-          : "rounded-tr-sm bg-primary/10 border border-primary/30 text-on-surface"
+          ? "rounded-bl-sm bg-white border border-[#E2ECEB] text-ink shadow-[0_1px_2px_rgba(12,43,46,0.04)]"
+          : "rounded-br-sm bg-primary-container text-mint"
       }`}
     >
-      <span
-        className={`text-label-caps uppercase ${interviewer ? "text-primary" : "text-on-surface-variant"}`}
-      >
-        {interviewer ? (message.kind === "follow_up" ? "Interviewer · follow-up" : "Interviewer") : "You"}
+      <span className={`text-[12px] font-semibold ${interviewer ? "text-primary-fixed" : "text-teal-glow"}`}>
+        {interviewer ? (message.kind === "follow_up" ? "AI interviewer · follow-up" : "AI interviewer") : "You"}
       </span>
       <p className="text-body-md whitespace-pre-wrap break-words">{message.content}</p>
     </div>

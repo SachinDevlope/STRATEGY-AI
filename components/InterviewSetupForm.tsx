@@ -29,8 +29,22 @@ const QUESTION_COUNTS = Array.from(
   (_, i) => MIN_QUESTIONS + i
 );
 
-const inputClass =
-  "w-full bg-surface-container-lowest border border-outline-variant/60 focus:border-primary focus:outline-none rounded-xl p-4 text-body-md text-on-surface placeholder:text-on-surface-variant/40 transition-colors";
+const TYPE_HINTS: Record<InterviewType, string> = {
+  technical: "Skills and problem solving",
+  behavioural: "Past situations and teamwork",
+  mixed: "A bit of both",
+};
+
+const FIELD_CLASS =
+  "w-full bg-white border focus:border-surface-tint focus:outline-none rounded-lg text-body-md text-on-surface placeholder:text-outline transition-colors disabled:opacity-60";
+
+const LABEL_CLASS = "text-body-sm font-medium text-ink";
+
+/** "Junior (1-2 years)" becomes ["Junior", "1-2 years"]. */
+function splitLabel(label: string): [string, string | undefined] {
+  const match = /^(.*?)\s*\((.*)\)$/.exec(label);
+  return match ? [match[1], match[2]] : [label, undefined];
+}
 
 export default function InterviewSetupForm({
   savedJobDescriptions,
@@ -48,23 +62,31 @@ export default function InterviewSetupForm({
   const [savedId, setSavedId] = useState<string | null>(null);
   const [jobText, setJobText] = useState("");
   const [busy, setBusy] = useState(false);
+  const [roleError, setRoleError] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+
+  const jdTooLong = jobText.length > MAX_INTERVIEW_JD_CHARS;
 
   function pickSaved(jd: SavedJobOption) {
     setSavedId(jd.id);
     // Saves retyping, but never overwrites what the user already wrote.
-    if (!role.trim()) setRole(jd.title);
+    if (!role.trim()) {
+      setRole(jd.title);
+      setRoleError(null);
+    }
     if (!company.trim() && jd.company) setCompany(jd.company);
   }
 
   async function start(event: React.FormEvent) {
     event.preventDefault();
     if (!role.trim()) {
-      setError("Name the role you are interviewing for.");
+      setRoleError("Add the role you are interviewing for.");
+      document.getElementById("interview-role")?.focus();
       return;
     }
-    if (jobText.length > MAX_INTERVIEW_JD_CHARS) {
-      setError("That job description is too long — trim it to the role and requirements.");
+    if (jdTooLong) {
+      setError("That job description is too long. Trim it to the role and its requirements.");
+      document.getElementById("interview-jd")?.focus();
       return;
     }
 
@@ -86,111 +108,142 @@ export default function InterviewSetupForm({
       }
       router.push(`/dashboard/interview/${result.interviewId}`);
     } catch {
-      // Network drop or timeout — don't leave the overlay stuck.
+      // Network drop or timeout: don't leave the overlay stuck.
       setError("Could not reach the server. Check your connection and try again.");
       setBusy(false);
     }
   }
 
   return (
-    <form onSubmit={start} className="flex flex-col gap-8" noValidate>
+    <form onSubmit={start} className="flex flex-col gap-6" noValidate>
       {busy && (
         <LoadingOverlay
           heading="Your interviewer is getting ready"
           message="Reading the role and preparing the first question."
           icon="record_voice_over"
-          status="Preparing"
           steps={[
             { label: "Reading the role and your level", state: "done" },
             { label: "Writing the first question", state: "active" },
           ]}
-          meta={[]}
         />
       )}
 
-      <div className="flex flex-col gap-3">
-        <span className="text-label-caps text-primary uppercase">Step 1</span>
-        <h2 className="text-body-md font-bold text-on-surface">The role</h2>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-          <input
-            value={role}
-            disabled={busy}
-            required
-            maxLength={120}
-            aria-label="Role title"
-            placeholder="Role title — e.g. Frontend Engineer"
-            onChange={(event) => setRole(event.target.value)}
-            className={inputClass}
-          />
-          <input
-            value={company}
-            disabled={busy}
-            maxLength={120}
-            aria-label="Company (optional)"
-            placeholder="Company (optional)"
-            onChange={(event) => setCompany(event.target.value)}
-            className={inputClass}
-          />
-        </div>
-      </div>
+      {/* Step 1: role and format */}
+      <section aria-labelledby="setup-role" className="glass-panel rounded-xl p-5 md:p-6 flex flex-col gap-6">
+        <StepHeading id="setup-role" number={1} title="The role" />
 
-      <fieldset className="flex flex-col gap-3" disabled={busy}>
-        <legend className="text-body-md font-bold text-on-surface mb-3">Your experience level</legend>
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
-          {EXPERIENCE_LEVELS.map((value) => (
-            <Choice
-              key={value}
-              name="level"
-              checked={level === value}
-              onChange={() => setLevel(value)}
-              label={LEVEL_LABELS[value]}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="flex flex-col gap-1.5">
+            <label htmlFor="interview-role" className={LABEL_CLASS}>
+              Role title
+            </label>
+            <input
+              id="interview-role"
+              value={role}
+              disabled={busy}
+              required
+              maxLength={120}
+              autoComplete="off"
+              aria-invalid={roleError ? true : undefined}
+              aria-describedby={roleError ? "interview-role-error" : undefined}
+              placeholder="e.g. Frontend Engineer"
+              onChange={(event) => {
+                setRole(event.target.value);
+                setRoleError(null);
+              }}
+              className={`${FIELD_CLASS} h-12 px-4 ${roleError ? "!border-error" : "border-outline-variant"}`}
             />
-          ))}
+            {roleError && (
+              <p id="interview-role-error" role="alert" className="text-body-sm text-error flex items-start gap-1.5">
+                <span aria-hidden className="material-symbols-outlined text-[18px] mt-px">error</span>
+                {roleError}
+              </p>
+            )}
+          </div>
+          <div className="flex flex-col gap-1.5">
+            <label htmlFor="interview-company" className={LABEL_CLASS}>
+              Company <span className="font-normal text-on-surface-variant">(optional)</span>
+            </label>
+            <input
+              id="interview-company"
+              value={company}
+              disabled={busy}
+              maxLength={120}
+              autoComplete="organization"
+              placeholder="e.g. Acme Corp"
+              onChange={(event) => setCompany(event.target.value)}
+              className={`${FIELD_CLASS} h-12 px-4 border-outline-variant`}
+            />
+          </div>
         </div>
-      </fieldset>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <fieldset className="flex flex-col gap-3" disabled={busy}>
-          <legend className="text-body-md font-bold text-on-surface mb-3">Interview type</legend>
-          <div className="grid grid-cols-3 gap-2">
-            {INTERVIEW_TYPES.map((value) => (
-              <Choice
-                key={value}
-                name="type"
-                checked={type === value}
-                onChange={() => setType(value)}
-                label={TYPE_LABELS[value]}
-              />
-            ))}
+        <fieldset className="flex flex-col gap-2 min-w-0" disabled={busy}>
+          <legend className={`${LABEL_CLASS} mb-2`}>Your experience level</legend>
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-2">
+            {EXPERIENCE_LEVELS.map((value) => {
+              const [label, hint] = splitLabel(LEVEL_LABELS[value]);
+              return (
+                <Choice
+                  key={value}
+                  name="level"
+                  checked={level === value}
+                  onChange={() => setLevel(value)}
+                  label={label}
+                  hint={hint}
+                />
+              );
+            })}
           </div>
         </fieldset>
 
-        <div className="flex flex-col gap-3">
-          <label htmlFor="question-count" className="text-body-md font-bold text-on-surface">
-            Main questions
-          </label>
-          <select
-            id="question-count"
-            value={questionCount}
-            disabled={busy}
-            onChange={(event) => setQuestionCount(Number(event.target.value))}
-            className={inputClass}
-          >
-            {QUESTION_COUNTS.map((count) => (
-              <option key={count} value={count}>
-                {count} questions{count === DEFAULT_QUESTIONS ? " (recommended)" : ""}
-              </option>
-            ))}
-          </select>
-        </div>
-      </div>
+        <div className="grid grid-cols-1 md:grid-cols-[1fr_220px] gap-6">
+          <fieldset className="flex flex-col gap-2 min-w-0" disabled={busy}>
+            <legend className={`${LABEL_CLASS} mb-2`}>Interview type</legend>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              {INTERVIEW_TYPES.map((value) => (
+                <Choice
+                  key={value}
+                  name="type"
+                  checked={type === value}
+                  onChange={() => setType(value)}
+                  label={TYPE_LABELS[value]}
+                  hint={TYPE_HINTS[value]}
+                />
+              ))}
+            </div>
+          </fieldset>
 
-      <div className="flex flex-col gap-3">
-        <span className="text-label-caps text-primary uppercase">Step 2 — optional</span>
-        <div className="flex items-center justify-between gap-4 flex-wrap">
-          <h2 className="text-body-md font-bold text-on-surface">
-            {pickingSaved ? "Use a saved job description" : "Paste the job description"}
-          </h2>
+          <div className="flex flex-col gap-2">
+            <label htmlFor="question-count" className={`${LABEL_CLASS} mb-2`}>
+              Main questions
+            </label>
+            <select
+              id="question-count"
+              value={questionCount}
+              disabled={busy}
+              onChange={(event) => setQuestionCount(Number(event.target.value))}
+              className={`${FIELD_CLASS} h-12 px-4 border-outline-variant`}
+            >
+              {QUESTION_COUNTS.map((count) => (
+                <option key={count} value={count}>
+                  {count} questions{count === DEFAULT_QUESTIONS ? " (recommended)" : ""}
+                </option>
+              ))}
+            </select>
+            <p className="text-body-sm text-on-surface-variant">Follow-ups don&rsquo;t count.</p>
+          </div>
+        </div>
+      </section>
+
+      {/* Step 2: job description */}
+      <section aria-labelledby="setup-jd" className="glass-panel rounded-xl p-5 md:p-6 flex flex-col gap-5">
+        <div className="flex items-start justify-between gap-4 flex-wrap">
+          <StepHeading
+            id="setup-jd"
+            number={2}
+            title={pickingSaved ? "Use a saved job description" : "Add the job description"}
+            note="Optional, but it makes the questions specific to the job."
+          />
           {savedJobDescriptions.length > 0 && (
             <button
               type="button"
@@ -202,97 +255,99 @@ export default function InterviewSetupForm({
                 else setSavedId(null);
                 setError(null);
               }}
-              className="flex items-center gap-2 px-4 py-2 rounded-lg border border-outline-variant/60 text-body-sm text-on-surface-variant hover:text-on-surface hover:border-primary/60 disabled:opacity-40 transition-colors"
+              className="h-11 flex items-center gap-2 px-4 rounded-lg border border-outline-variant bg-white text-body-sm font-medium text-ink hover:bg-surface-container disabled:opacity-40 transition-colors"
             >
-              <span aria-hidden className="material-symbols-outlined text-[18px]">
+              <span aria-hidden className="material-symbols-outlined text-[18px] text-primary-fixed">
                 {pickingSaved ? "edit_note" : "history"}
               </span>
-              {pickingSaved ? "Paste one instead" : `Saved (${savedJobDescriptions.length})`}
+              {pickingSaved ? "Paste one instead" : `Use a saved one (${savedJobDescriptions.length})`}
             </button>
           )}
         </div>
 
         {pickingSaved ? (
-          <div
-            role="radiogroup"
-            aria-label="Saved job descriptions"
-            className="flex flex-col gap-2 max-h-80 overflow-y-auto pr-1"
-          >
-            {savedJobDescriptions.map((jd) => {
-              const selected = savedId === jd.id;
-              return (
-                <button
-                  key={jd.id}
-                  type="button"
-                  role="radio"
-                  aria-checked={selected}
-                  disabled={busy}
-                  onClick={() => pickSaved(jd)}
-                  className={`text-left rounded-xl border p-4 flex items-start gap-3 transition-colors disabled:opacity-40 ${
-                    selected
-                      ? "border-primary bg-primary/5"
-                      : "border-outline-variant/60 hover:border-primary/40"
-                  }`}
-                >
-                  <span
-                    aria-hidden
-                    className={`material-symbols-outlined text-[20px] mt-0.5 shrink-0 ${
-                      selected ? "text-primary" : "text-on-surface-variant/40"
+          <fieldset className="min-w-0" disabled={busy}>
+            <legend className="sr-only">Saved job descriptions</legend>
+            <div className="flex flex-col gap-2 max-h-80 overflow-y-auto pr-1">
+              {savedJobDescriptions.map((jd) => {
+                const selected = savedId === jd.id;
+                return (
+                  <label
+                    key={jd.id}
+                    className={`cursor-pointer rounded-xl border p-4 flex items-start gap-3 transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-surface-tint ${
+                      selected
+                        ? "border-surface-tint bg-mint"
+                        : "border-outline-variant bg-white hover:border-mint-line hover:bg-surface-container"
                     }`}
                   >
-                    {selected ? "radio_button_checked" : "radio_button_unchecked"}
-                  </span>
-                  <span className="flex flex-col gap-1 min-w-0">
-                    <span className="text-body-md text-on-surface break-words">
-                      {jd.title}
-                      {jd.company && (
-                        <span className="text-on-surface-variant"> — {jd.company}</span>
-                      )}
+                    <input
+                      type="radio"
+                      name="saved-jd"
+                      value={jd.id}
+                      checked={selected}
+                      onChange={() => pickSaved(jd)}
+                      className="mt-1 w-4 h-4 shrink-0 accent-[#0F9A95]"
+                    />
+                    <span className="flex flex-col gap-1 min-w-0">
+                      <span className="text-body-md font-medium text-ink break-words">
+                        {jd.title}
+                        {jd.company && (
+                          <span className="font-normal text-on-surface-variant"> · {jd.company}</span>
+                        )}
+                      </span>
+                      <span className="text-body-sm text-on-surface-variant line-clamp-2">
+                        {jd.preview}
+                      </span>
                     </span>
-                    <span className="text-body-sm text-on-surface-variant/60 line-clamp-2">
-                      {jd.preview}
-                    </span>
-                  </span>
-                </button>
-              );
-            })}
-          </div>
+                  </label>
+                );
+              })}
+            </div>
+          </fieldset>
         ) : (
-          <div className="flex flex-col gap-2">
+          <div className="flex flex-col gap-1.5">
+            <label htmlFor="interview-jd" className={LABEL_CLASS}>
+              Job description
+            </label>
             <textarea
+              id="interview-jd"
               value={jobText}
               rows={8}
               disabled={busy}
-              aria-label="Job description (optional)"
-              placeholder="Paste the job description and the questions get specific to it. Leave empty for a general interview for the role."
+              aria-invalid={jdTooLong ? true : undefined}
+              aria-describedby="interview-jd-count"
+              placeholder="Paste the job description to get questions specific to it. Leave it empty for a general interview for the role."
               onChange={(event) => setJobText(event.target.value)}
-              className={`${inputClass} resize-y`}
+              className={`${FIELD_CLASS} p-4 resize-y ${jdTooLong ? "!border-error" : "border-outline-variant"}`}
             />
             <p
-              className={`text-body-sm self-end ${
-                jobText.length > MAX_INTERVIEW_JD_CHARS ? "text-error" : "text-on-surface-variant/60"
-              }`}
+              id="interview-jd-count"
+              className={`text-body-sm self-end tabular-nums ${jdTooLong ? "text-error" : "text-on-surface-variant"}`}
             >
-              {jobText.length.toLocaleString("en-US")} / {MAX_INTERVIEW_JD_CHARS.toLocaleString("en-US")}
+              {jobText.length.toLocaleString("en-IN")} / {MAX_INTERVIEW_JD_CHARS.toLocaleString("en-IN")} characters
             </p>
           </div>
         )}
-      </div>
+      </section>
 
       {error && (
-        <p role="alert" className="text-body-sm text-error">
+        <p
+          role="alert"
+          className="text-body-sm text-error bg-error/10 border border-error/30 rounded-lg px-4 py-3 flex items-start gap-2"
+        >
+          <span aria-hidden className="material-symbols-outlined text-[18px] mt-px">error</span>
           {error}
         </p>
       )}
 
-      <div className="flex items-center justify-between gap-4">
-        <p className="text-body-sm text-on-surface-variant/60 hidden md:block">
+      <div className="flex flex-col-reverse md:flex-row md:items-center justify-between gap-3">
+        <p className="text-body-sm text-on-surface-variant">
           Answer by typing or out loud. You get a scorecard at the end.
         </p>
         <button
           type="submit"
-          disabled={busy || !role.trim()}
-          className="w-full md:w-auto px-6 py-3 rounded-lg bg-primary text-on-primary font-semibold text-body-md hover:bg-primary-fixed disabled:opacity-60 transition-colors flex items-center justify-center gap-2"
+          disabled={busy}
+          className="w-full md:w-auto h-12 px-6 rounded-lg bg-primary text-on-primary font-medium btn-glow text-body-md hover:bg-primary-fixed disabled:opacity-60 disabled:cursor-wait transition-colors flex items-center justify-center gap-2"
         >
           <span aria-hidden className="material-symbols-outlined text-[20px]">
             record_voice_over
@@ -304,27 +359,68 @@ export default function InterviewSetupForm({
   );
 }
 
+function StepHeading({
+  id,
+  number,
+  title,
+  note,
+}: {
+  id: string;
+  number: number;
+  title: string;
+  note?: string;
+}) {
+  return (
+    <div className="flex items-start gap-3">
+      <span
+        aria-hidden
+        className="w-8 h-8 shrink-0 rounded-full bg-mint border border-mint-line text-primary-container text-body-sm font-semibold flex items-center justify-center"
+      >
+        {number}
+      </span>
+      <div className="flex flex-col gap-0.5 pt-0.5">
+        <h2 id={id} className="font-display text-[20px] leading-tight tracking-[-0.01em] text-ink">
+          <span className="sr-only">Step {number}: </span>
+          {title}
+        </h2>
+        {note ? <p className="text-body-sm text-on-surface-variant">{note}</p> : null}
+      </div>
+    </div>
+  );
+}
+
 function Choice({
   name,
   checked,
   onChange,
   label,
+  hint,
 }: {
   name: string;
   checked: boolean;
   onChange: () => void;
   label: string;
+  hint?: string;
 }) {
   return (
     <label
-      className={`cursor-pointer rounded-xl border px-3 py-3 text-body-sm text-center transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-primary ${
+      className={`relative cursor-pointer min-h-11 rounded-xl border px-3.5 py-3 flex flex-col gap-0.5 transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-surface-tint has-[:disabled]:opacity-50 has-[:disabled]:cursor-not-allowed ${
         checked
-          ? "border-primary text-primary bg-primary/5"
-          : "border-outline-variant/60 text-on-surface-variant hover:text-on-surface"
+          ? "border-surface-tint bg-mint"
+          : "border-outline-variant bg-white hover:border-mint-line hover:bg-surface-container"
       }`}
     >
       <input type="radio" name={name} checked={checked} onChange={onChange} className="sr-only" />
-      {label}
+      <span className="flex items-center justify-between gap-2">
+        <span className={`text-body-sm font-medium ${checked ? "text-primary-container" : "text-ink"}`}>{label}</span>
+        <span
+          aria-hidden
+          className={`material-symbols-outlined text-[18px] ${checked ? "text-surface-tint" : "text-outline-variant"}`}
+        >
+          {checked ? "check_circle" : "radio_button_unchecked"}
+        </span>
+      </span>
+      {hint ? <span className="text-[13px] leading-snug text-on-surface-variant">{hint}</span> : null}
     </label>
   );
 }

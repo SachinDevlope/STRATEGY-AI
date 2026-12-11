@@ -59,13 +59,13 @@ async function resolveJobDescription(
 
   const text = input.jobText?.trim() ?? "";
   if (text.length < MIN_JD_CHARS) {
-    throw new UserError("Paste the full job description — a line or two is not enough to score against.");
+    throw new UserError("Paste the full job description. A line or two isn’t enough to score against.");
   }
 
   // Saved JDs are picked by name later, so a title is required.
   const title = input.jobTitle?.trim().slice(0, 120);
   if (!title) {
-    throw new UserError("Name the role — that is how you will recognise this description later.");
+    throw new UserError("Add the role title so you can find this description later.");
   }
 
   return insertJobDescription(userId, {
@@ -111,8 +111,8 @@ export async function analyzeUploadAction(input: AnalyzeInput): Promise<AnalyzeR
     const resumeText = await extractPdfText(bytes);
     if (resumeText.length < MIN_RESUME_CHARS) {
       throw new UserError(
-        "No readable text in that PDF. It looks like a scan or an image — " +
-          "export the resume from your editor as a text PDF and upload again."
+        "There’s no readable text in that PDF; it looks like a scan or an image. " +
+          "Export the resume from your editor as a text PDF and upload it again."
       );
     }
 
@@ -152,8 +152,8 @@ export async function analyzeTextAction(
     const resumeText = input.resumeText?.trim() ?? "";
     if (resumeText.length < MIN_PASTED_RESUME_CHARS) {
       throw new UserError(
-        "Write a bit more about yourself — roles, tools, and what you have " +
-          "actually built. A couple of lines cannot be scored."
+        "Write a bit more about yourself: your roles, the tools you use and what " +
+          `you have built. At least ${MIN_PASTED_RESUME_CHARS} characters.`
       );
     }
 

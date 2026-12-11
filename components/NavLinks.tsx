@@ -8,11 +8,9 @@ import { SECTION_LINKS } from "@/lib/nav";
 const LINKS = SECTION_LINKS;
 
 const BASE =
-  "h-20 flex items-center px-2 hover:bg-primary-container/5 rounded-lg transition-all duration-200";
-const ACTIVE =
-  "text-primary-fixed font-semibold border-b-2 border-primary-container";
-const IDLE =
-  "text-on-surface-variant hover:text-primary-fixed border-b-2 border-transparent";
+  "h-9 flex items-center px-3 rounded-lg text-body-sm font-medium transition-colors duration-200";
+const ACTIVE = "bg-mint text-primary-container";
+const IDLE = "text-ink hover:text-primary-fixed hover:bg-surface-container";
 
 export default function NavLinks() {
   const pathname = usePathname();
@@ -54,7 +52,7 @@ export default function NavLinks() {
   }, [pathname]);
 
   return (
-    <div className="hidden lg:flex items-center gap-6 whitespace-nowrap">
+    <div className="hidden lg:flex items-center gap-1 whitespace-nowrap">
       {LINKS.map((link) => {
         const isActive = pathname === "/" && active === link.section;
         return (

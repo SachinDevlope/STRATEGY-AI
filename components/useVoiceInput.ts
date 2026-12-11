@@ -202,7 +202,7 @@ export function useVoiceInput({
   async function startPhrases() {
     setMode("phrases");
     if (!canRecord()) {
-      callbacks.current.onError("This browser can't record audio — type your answer instead.");
+      callbacks.current.onError("This browser can’t record audio, so type your answer instead.");
       return stop();
     }
     const session = sessionRef.current;

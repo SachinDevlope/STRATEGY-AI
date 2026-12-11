@@ -1,81 +1,54 @@
-import Link from "next/link";
-import HeroPreview from "@/components/HeroPreview";
+import Image from "next/image";
+import { ArrowLink, BadgePair } from "@/components/landing/ui";
+
+// Unsplash License photos; sources in design/images/CREDITS.md.
+const AVATARS = [1, 2, 3, 4, 5].map((n) => `/landing/avatar-${n}.jpg`);
 
 export default function Hero() {
   return (
-    <section className="px-margin-mobile md:px-margin-desktop max-w-container-max mx-auto py-12 md:py-24 grid grid-cols-1 lg:grid-cols-2 gap-8 md:gap-gutter items-center relative">
-      {/* Ambient glow blobs. */}
-      <div
-        className="absolute top-1/4 left-1/4 w-[500px] h-[500px] bg-primary-container/5 rounded-full blur-[100px] pointer-events-none"
-        aria-hidden="true"
-      />
-      <div
-        className="absolute bottom-1/4 right-1/4 w-[400px] h-[400px] bg-secondary-fixed/5 rounded-full blur-[80px] pointer-events-none"
-        aria-hidden="true"
+    <section className="px-margin-mobile md:px-margin-desktop max-w-container-max mx-auto pt-12 md:pt-20 pb-16 md:pb-20 text-center flex flex-col items-center">
+      <BadgePair
+        icon="trending_up"
+        label="AI career toolkit"
+        note="Resume, interview and STAR prep in one place"
       />
 
-      <div className="flex flex-col gap-6 relative z-10">
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-primary-container/30 bg-primary-container/10 text-primary-fixed w-fit">
-          <span aria-hidden="true" className="material-symbols-outlined text-[14px]">bolt</span>
-          <span className="font-label-caps text-[10px] tracking-[0.1em] uppercase">
-            AI-Powered Precision
-          </span>
-        </div>
+      <h1 className="mt-7 max-w-[880px] font-display font-medium text-[40px] leading-[1.06] tracking-[-0.03em] sm:text-[54px] lg:text-display-xl text-ink">
+        Walk Into Every Interview with{" "}
+        <span className="text-surface-tint">AI-Powered</span> Preparation
+      </h1>
 
-        <h1 className="font-display text-headline-lg-mobile md:text-headline-xl text-on-surface">
-          Free AI Resume Builder &amp;{" "}
-          <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary-fixed to-secondary-fixed">
-            Live AI Mock Interview
-          </span>
-        </h1>
+      <p className="mt-6 max-w-[600px] text-[17px] md:text-[18px] leading-relaxed text-on-surface-variant">
+        Build an ATS-friendly resume, tailor it to any job description, and
+        rehearse with a live AI interviewer that asks role-specific questions
+        and follows up in real time.
+      </p>
 
-        <p className="text-body-md text-on-surface-variant max-w-xl">
-          Strategy-AI is a free AI-powered platform that helps you build
-          ATS-friendly resumes, tailor them to any job description, and practice
-          with a live AI mock interviewer that asks role-specific questions and
-          follows up in real time. Build your resume in 2 minutes and land
-          interviews at top companies in India.
-        </p>
-
-        <div className="flex flex-col sm:flex-row lg:flex-col xl:flex-row gap-4 mt-4 lg:items-start xl:items-center">
-          <Link
-            href="/signup"
-            className="bg-primary-container text-on-primary-container font-label-caps text-label-caps uppercase py-4 px-8 rounded text-center btn-glow transition-all duration-300 w-full sm:w-auto whitespace-nowrap flex items-center justify-center gap-2"
-          >
-            Build Resume Free
-            <span aria-hidden="true" className="material-symbols-outlined text-[16px]">
-              arrow_forward
-            </span>
-          </Link>
-          <Link
-            href="/dashboard/interview"
-            className="border border-primary-container text-primary-fixed hover:bg-primary-container/10 font-label-caps text-label-caps uppercase py-4 px-8 rounded text-center transition-colors w-full sm:w-auto whitespace-nowrap flex items-center justify-center gap-2"
-          >
-            <span aria-hidden="true" className="material-symbols-outlined text-[16px]">mic</span>
-            Start Mock Interview
-          </Link>
-        </div>
+      <div className="mt-9 flex flex-wrap justify-center gap-3">
+        <ArrowLink href="/signup">Start free</ArrowLink>
+        <ArrowLink href="/dashboard/interview" variant="secondary" icon="play_arrow">
+          Try a mock interview
+        </ArrowLink>
       </div>
 
-      <div className="relative z-10">
-        <div className="glass-panel glass-panel-glow relative w-full rounded-xl overflow-hidden">
-          <HeroPreview />
+      <div className="mt-9 flex flex-col items-center gap-2.5">
+        <div className="flex">
+          {AVATARS.map((src, i) => (
+            <Image
+              key={src}
+              src={src}
+              alt=""
+              width={44}
+              height={44}
+              className={`w-11 h-11 rounded-full object-cover border-[3px] border-background ${
+                i > 0 ? "-ml-3" : ""
+              }`}
+            />
+          ))}
         </div>
-
-        {/* Floating ATS score readout. */}
-        <div className="absolute -right-3 -bottom-6 md:-right-6 glass-panel p-4 rounded-lg flex items-center gap-4">
-          <div className="w-12 h-12 rounded bg-surface-container-highest flex items-center justify-center">
-            <span aria-hidden="true" className="material-symbols-outlined text-green-400">
-              check_circle
-            </span>
-          </div>
-          <div>
-            <div className="font-label-caps text-label-caps uppercase text-on-surface-variant">
-              ATS Match Rate
-            </div>
-            <div className="font-mono text-[20px] text-on-surface">94%</div>
-          </div>
-        </div>
+        <p className="text-body-sm text-on-surface-variant">
+          Sign in with Google or email. Free to start, no card needed.
+        </p>
       </div>
     </section>
   );

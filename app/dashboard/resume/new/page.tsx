@@ -25,13 +25,13 @@ export default async function NewResumePage() {
       <main className="flex-grow pt-[104px]">
         <section className="px-margin-mobile md:px-margin-desktop max-w-3xl mx-auto py-12 md:py-16 flex flex-col gap-10">
           <div className="flex flex-col gap-3">
-            <h1 className="text-headline-lg-mobile md:text-headline-lg text-on-surface">
+            <h1 className="font-display text-[32px] md:text-[40px] leading-tight tracking-[-0.03em] text-ink">
               Build your resume
             </h1>
             <p className="text-body-md text-on-surface-variant">
-              Eight questions. Answer them in your own words — rough notes are fine.
-              Everything is saved as you go. Paste a job description at the end and the
-              resume is tailored to it.
+              Eight short questions. Answer in your own words; rough notes are fine.
+              Your answers save as you go. Add a job description at the end to tailor the
+              resume to it.
             </p>
           </div>
 

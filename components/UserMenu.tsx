@@ -53,10 +53,12 @@ export default function UserMenu({
       <button
         ref={triggerRef}
         type="button"
+        aria-label="Account menu"
+        aria-haspopup="true"
         aria-expanded={open}
         aria-controls={panelId}
         onClick={() => setOpen((value) => !value)}
-        className="flex items-center gap-2 pl-1.5 pr-2.5 py-1.5 rounded-full border border-outline-variant/40 bg-surface-container-low/60 hover:border-primary-container/50 transition-colors"
+        className="h-11 flex items-center gap-2 pl-1.5 pr-2.5 rounded-full border border-outline-variant bg-white hover:bg-surface-container hover:border-mint-line transition-colors"
       >
         <UserBadge name={name} email={email} image={image} />
         <span
@@ -72,27 +74,34 @@ export default function UserMenu({
       {open && (
         <div
           id={panelId}
-          className="absolute right-0 top-full mt-2 w-64 rounded-xl border border-outline-variant/40 bg-surface-container-low shadow-[0_8px_32px_rgba(0,0,0,0.5)] overflow-hidden flex flex-col py-1.5"
+          className="absolute right-0 top-full mt-2 w-64 rounded-xl border border-outline-variant bg-white shadow-[0_12px_32px_rgba(12,43,46,0.12)] overflow-hidden flex flex-col py-1.5"
         >
-          <span className="px-4 py-2 text-body-sm text-on-surface-variant/70 truncate border-b border-outline-variant/30 mb-1.5">
-            {email ?? name}
+          <span className="px-4 pt-2 pb-2.5 border-b border-outline-variant mb-1.5 flex flex-col min-w-0">
+            {name ? <span className="text-body-sm font-medium text-ink truncate">{name}</span> : null}
+            {email ? <span className="text-body-sm text-on-surface-variant truncate">{email}</span> : null}
           </span>
 
-          <MenuLink href="/dashboard" icon="space_dashboard" label="Dashboard" />
+          <MenuLink href="/dashboard" icon="space_dashboard" label="Dashboard" current={pathname === "/dashboard"} />
 
           {APP_LINKS.map((link) => (
-            <MenuLink key={link.href} href={link.href} icon={link.icon} label={link.label} />
+            <MenuLink
+              key={link.href}
+              href={link.href}
+              icon={link.icon}
+              label={link.label}
+              current={pathname.startsWith(link.href)}
+            />
           ))}
 
-          <form action={signOutAction} className="border-t border-outline-variant/30 mt-1.5 pt-1.5">
+          <form action={signOutAction} className="border-t border-outline-variant mt-1.5 pt-1.5">
             <button
               type="submit"
-              className="w-full flex items-center gap-3 px-4 py-2.5 text-body-md text-on-surface-variant hover:bg-primary-container/5 hover:text-primary-fixed transition-colors"
+              className="w-full flex items-center gap-3 px-4 min-h-11 text-body-md text-on-surface-variant hover:bg-surface-container hover:text-primary-fixed transition-colors"
             >
               <span aria-hidden className="material-symbols-outlined text-[18px]">
                 logout
               </span>
-              Log Out
+              Log out
             </button>
           </form>
         </div>
@@ -105,15 +114,22 @@ function MenuLink({
   href,
   icon,
   label,
+  current,
 }: {
   href: string;
   icon: string;
   label: string;
+  current: boolean;
 }) {
   return (
     <Link
       href={href}
-      className="flex items-center gap-3 px-4 py-2.5 text-body-md text-on-surface-variant hover:bg-primary-container/5 hover:text-primary-fixed transition-colors"
+      aria-current={current ? "page" : undefined}
+      className={`flex items-center gap-3 px-4 min-h-11 text-body-md transition-colors ${
+        current
+          ? "bg-mint text-primary-container font-medium"
+          : "text-on-surface-variant hover:bg-surface-container hover:text-primary-fixed"
+      }`}
     >
       <span aria-hidden className="material-symbols-outlined text-[18px]">
         {icon}

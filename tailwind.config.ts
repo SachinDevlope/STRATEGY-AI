@@ -1,66 +1,90 @@
 import type { Config } from "tailwindcss";
 
+// Clinical teal light theme. The token names follow Material's roles, so
+// every page picks the palette up from here; the style guide lives in
+// design/style-guide.html.
 const config: Config = {
-  darkMode: "class",
   content: ["./app/**/*.{ts,tsx}", "./components/**/*.{ts,tsx}", "./lib/**/*.{ts,tsx}"],
   theme: {
     extend: {
       colors: {
-        "on-tertiary-container": "#002e3f",
-        "on-tertiary": "#073446",
-        "inverse-primary": "#30618f",
-        "tertiary-fixed": "#c1e8ff",
-        "error-container": "#93000a",
-        "inverse-surface": "#d5e3ff",
-        "on-tertiary-fixed": "#001e2b",
-        outline: "#8c919a",
-        "primary-fixed-dim": "#00dbe9",
-        "secondary-container": "#264b71",
-        "on-secondary-container": "#98bbe7",
-        "on-secondary-fixed-variant": "#23496e",
-        "on-secondary-fixed": "#001d36",
-        "surface-container": "#122034",
-        "surface-bright": "#2c3a4f",
-        primary: "#9ccafe",
-        "on-primary-container": "#00363a",
-        "surface-container-highest": "#27354b",
-        "on-primary-fixed-variant": "#0f4976",
-        "surface-container-lowest": "#010e22",
-        "tertiary-container": "#7096ab",
-        error: "#ffb4ab",
-        "on-tertiary-fixed-variant": "#244b5e",
-        "secondary-fixed": "#d1e4ff",
-        "inverse-on-surface": "#233146",
-        "surface-container-low": "#0d1c30",
-        "surface-dim": "#051428",
-        // Cyan accent drives every CTA / glow in the cyber-glass theme.
-        "primary-fixed": "#7df4ff",
-        secondary: "#a6c9f5",
-        "on-error": "#690005",
-        "on-secondary": "#043256",
-        "primary-container": "#00f0ff",
-        "surface-tint": "#9ccafe",
-        "tertiary-fixed-dim": "#a5cce2",
-        "on-primary": "#003256",
-        "surface-variant": "#27354b",
-        "on-surface": "#d5e3ff",
-        "on-surface-variant": "#c2c7d0",
-        "on-primary-fixed": "#001d35",
-        "secondary-fixed-dim": "#a6c9f5",
-        "surface-container-high": "#1c2a3f",
-        "outline-variant": "#42474f",
-        "on-background": "#d5e3ff",
-        "on-error-container": "#ffdad6",
-        background: "#051428",
-        surface: "#051428",
-        tertiary: "#a5cce2",
-        // Warm accent used by ratings / "Wall of Love".
-        accent: "#e8a33d",
+        // Page and surfaces
+        background: "#F6F9F9",
+        surface: "#F6F9F9",
+        "surface-dim": "#EEF3F3",
+        "surface-bright": "#FFFFFF",
+        "surface-container-lowest": "#FFFFFF",
+        "surface-container-low": "#FFFFFF",
+        "surface-container": "#F0F5F5",
+        "surface-container-high": "#E9F1F0",
+        "surface-container-highest": "#E2ECEB",
+        "surface-variant": "#E2ECEB",
+        "surface-tint": "#0F9A95",
+        "inverse-surface": "#0C2B2E",
+        "inverse-on-surface": "#E6F6F4",
+
+        // Text
+        "on-background": "#0C2B2E",
+        "on-surface": "#0C2B2E",
+        "on-surface-variant": "#4A5F62",
+
+        // Lines
+        outline: "#6F8487",
+        "outline-variant": "#D5E3E2",
+
+        // Primary: deep teal for actions, teal for small text and links
+        primary: "#0A4A4F",
+        "on-primary": "#FFFFFF",
+        "primary-container": "#0A4A4F",
+        "on-primary-container": "#FFFFFF",
+        "primary-fixed": "#0B6E6B",
+        "primary-fixed-dim": "#14B8A6",
+        "on-primary-fixed": "#FFFFFF",
+        "on-primary-fixed-variant": "#0A4A4F",
+        "inverse-primary": "#5EEAD4",
+
+        // Secondary: mint tints for soft panels and icon tiles
+        secondary: "#0E7C78",
+        "on-secondary": "#FFFFFF",
+        "secondary-container": "#E6F6F4",
+        "on-secondary-container": "#0A4A4F",
+        "secondary-fixed": "#0F9A95",
+        "secondary-fixed-dim": "#C6E9E5",
+        "on-secondary-fixed": "#0C2B2E",
+        "on-secondary-fixed-variant": "#0B6E6B",
+
+        // Tertiary: slate blue for the odd second accent
+        tertiary: "#2F5F7F",
+        "on-tertiary": "#FFFFFF",
+        "tertiary-container": "#E3EEF6",
+        "on-tertiary-container": "#1E4A66",
+        "tertiary-fixed": "#E3EEF6",
+        "tertiary-fixed-dim": "#2F5F7F",
+        "on-tertiary-fixed": "#0C2B3E",
+        "on-tertiary-fixed-variant": "#1E4A66",
+
+        // Status
+        error: "#B42318",
+        "on-error": "#FFFFFF",
+        "error-container": "#FDECEA",
+        "on-error-container": "#7A1A12",
+
+        // Warm accent used by ratings
+        accent: "#B45309",
+
+        // Named brand shades, for the landing page
+        ink: "#0C2B2E",
+        mint: "#E6F6F4",
+        "mint-line": "#C6E9E5",
+        "teal-band": "#0E7C78",
+        "teal-glow": "#5EEAD4",
       },
       borderRadius: {
-        DEFAULT: "0.25rem",
-        lg: "0.5rem",
-        xl: "0.75rem",
+        DEFAULT: "0.5rem",
+        lg: "0.75rem",
+        xl: "1rem",
+        "2xl": "1.5rem",
+        "3xl": "1.75rem",
         full: "9999px",
       },
       spacing: {
@@ -77,19 +101,15 @@ const config: Config = {
         "body-sm": ["var(--font-inter)", "Inter", "sans-serif"],
         "label-md": ["var(--font-inter)", "Inter", "sans-serif"],
         "body-md": ["var(--font-inter)", "Inter", "sans-serif"],
-        // Display / headline sizes use the geometric grotesk.
-        "headline-xl": ["var(--font-display)", "Hanken Grotesk", "sans-serif"],
-        "headline-lg-mobile": [
-          "var(--font-display)",
-          "Hanken Grotesk",
-          "sans-serif",
-        ],
-        "headline-lg": ["var(--font-display)", "Hanken Grotesk", "sans-serif"],
-        display: ["var(--font-display)", "Hanken Grotesk", "sans-serif"],
-        mono: ["var(--font-mono)", "JetBrains Mono", "monospace"],
-        // Uppercase micro-labels are tabular mono, like the reference.
-        "label-caps": ["var(--font-mono)", "JetBrains Mono", "monospace"],
-        "data-tabular": ["var(--font-mono)", "JetBrains Mono", "monospace"],
+        // Display / headline sizes use Inter Tight.
+        "headline-xl": ["var(--font-display)", "Inter Tight", "sans-serif"],
+        "headline-lg-mobile": ["var(--font-display)", "Inter Tight", "sans-serif"],
+        "headline-lg": ["var(--font-display)", "Inter Tight", "sans-serif"],
+        display: ["var(--font-display)", "Inter Tight", "sans-serif"],
+        mono: ["var(--font-inter)", "Inter", "sans-serif"],
+        // Small uppercase labels.
+        "label-caps": ["var(--font-inter)", "Inter", "sans-serif"],
+        "data-tabular": ["var(--font-inter)", "Inter", "sans-serif"],
       },
       fontSize: {
         "body-sm": ["14px", { lineHeight: "20px", fontWeight: "400" }],
@@ -98,29 +118,27 @@ const config: Config = {
           { lineHeight: "16px", letterSpacing: "0.05em", fontWeight: "600" },
         ],
         "body-md": ["16px", { lineHeight: "24px", fontWeight: "400" }],
-        "headline-xl": [
-          "48px",
-          { lineHeight: "56px", letterSpacing: "-0.02em", fontWeight: "700" },
+        "display-xl": [
+          "68px",
+          { lineHeight: "1.04", letterSpacing: "-0.035em", fontWeight: "500" },
         ],
-        "headline-lg-mobile": ["28px", { lineHeight: "36px", fontWeight: "600" }],
+        "headline-xl": [
+          "44px",
+          { lineHeight: "1.08", letterSpacing: "-0.03em", fontWeight: "500" },
+        ],
+        "headline-lg-mobile": [
+          "30px",
+          { lineHeight: "1.12", letterSpacing: "-0.025em", fontWeight: "500" },
+        ],
         "headline-lg": [
           "32px",
-          { lineHeight: "40px", letterSpacing: "-0.01em", fontWeight: "600" },
+          { lineHeight: "40px", letterSpacing: "-0.02em", fontWeight: "500" },
         ],
         "label-caps": [
-          "12px",
-          { lineHeight: "16px", letterSpacing: "0.1em", fontWeight: "500" },
+          "13px",
+          { lineHeight: "18px", letterSpacing: "0.01em", fontWeight: "600" },
         ],
         "data-tabular": ["14px", { lineHeight: "20px", fontWeight: "400" }],
-      },
-      animation: {
-        marquee: "marquee-scroll 40s linear infinite",
-      },
-      keyframes: {
-        "marquee-scroll": {
-          from: { transform: "translateX(0)" },
-          to: { transform: "translateX(-50%)" },
-        },
       },
     },
   },

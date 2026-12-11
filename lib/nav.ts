@@ -1,8 +1,8 @@
 // Landing page section links, shared by the top nav and the profile menu.
 export const SECTION_LINKS = [
-  { href: "/#resume", section: "resume", label: "Resume Builder" },
-  { href: "/#features", section: "features", label: "Features" },
-  { href: "/#star", section: "star", label: "STAR Method" },
+  { href: "/#interview", section: "interview", label: "Mock Interview" },
+  { href: "/#analyzer", section: "analyzer", label: "Resume Analyzer" },
+  { href: "/#why", section: "why", label: "Why Strategy-AI" },
 ] as const;
 
 // App pages, shown in the signed-in profile menu.

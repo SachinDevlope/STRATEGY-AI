@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Strategy-AI style guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Inter+Tight:wght@500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.sw{width:100%;border:0;cursor:pointer;font-family:inherit;text-align:left;transition:transform .15s ease;border-radius:14px;height:96px;display:flex;align-items:flex-end;padding:12px;box-sizing:border-box;font-size:12px;font-weight:500}
+.lbl{font-size:12px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;color:#5B7073}
+.card{background:#FFFFFF;border:1px solid #E2ECEB;border-radius:16px}
+.row{display:flex;align-items:baseline;gap:32px;padding:14px 0;border-bottom:1px solid #E2ECEB}
+.meta{width:220px;flex-shrink:0;font-size:12px;color:#5B7073}
+.sw:hover{transform:translateY(-2px)}
+.demo{transition:transform .15s ease,box-shadow .15s ease;text-decoration:none}
+.demo:hover{transform:translateY(-1px);box-shadow:0 8px 20px rgba(10,74,79,0.18)}
+a:focus-visible,button:focus-visible{outline:3px solid #5EEAD4;outline-offset:2px}
+#toast{position:fixed;left:50%;bottom:32px;transform:translateX(-50%);background:#0C2B2E;color:#FFFFFF;padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none}
+</style>
+</head>
+<body>
+<div style="width: 1440px; height: 1600px; box-sizing: border-box; padding: 72px 80px; background: #F6F9F9; font-family: Inter, system-ui, sans-serif; color: #4A5F62; font-size: 14px; line-height: 1.55; display: flex; flex-direction: column; gap: 56px">
+
+<header style="display: flex; justify-content: space-between; align-items: flex-end">
+<div>
+<div class="lbl">Strategy-AI · Visual language</div>
+<h1 style="margin: 8px 0 0; font-family: 'Inter Tight', sans-serif; font-weight: 500; font-size: 56px; line-height: 1.05; letter-spacing: -0.035em; color: #0C2B2E">Clinical Teal <span style="color: #0F9A95">Style Guide</span></h1>
+</div>
+<p style="margin: 0; max-width: 420px">Calm, trustworthy, data-forward. Near-white ground, deep teal for action, bright teal only for highlights and progress. One accent word per headline.</p>
+</header>
+
+<!-- COLOR -->
+<section style="display: flex; flex-direction: column; gap: 16px">
+<div class="lbl">01 · Color palette</div>
+<div style="display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 16px">
+<div><button type="button" class="sw" data-hex="#0C2B2E" aria-label="Copy Ink #0C2B2E" style="background: #0C2B2E; color: #FFFFFF">Ink</button><div style="margin-top: 8px; color: #0C2B2E; font-weight: 500">#0C2B2E</div><div style="font-size: 12px">Headlines, strong text</div></div>
+<div><button type="button" class="sw" data-hex="#0A4A4F" aria-label="Copy Teal 900 #0A4A4F" style="background: #0A4A4F; color: #FFFFFF">Teal 900</button><div style="margin-top: 8px; color: #0C2B2E; font-weight: 500">#0A4A4F</div><div style="font-size: 12px">Primary buttons, dark bands</div></div>
+<div><button type="button" class="sw" data-hex="#0E7C78" aria-label="Copy Teal 700 #0E7C78" style="background: #0E7C78; color: #FFFFFF">Teal 700</button><div style="margin-top: 8px; color: #0C2B2E; font-weight: 500">#0E7C78</div><div style="font-size: 12px">Feature bands, badges</div></div>
+<div><button type="button" class="sw" data-hex="#0F9A95" aria-label="Copy Teal 600 · Accent #0F9A95" style="background: #0F9A95; color: #FFFFFF">Teal 600 · Accent</button><div style="margin-top: 8px; color: #0C2B2E; font-weight: 500">#0F9A95</div><div style="font-size: 12px">Headline accent word (24px+)</div></div>
+<div><button type="button" class="sw" data-hex="#14B8A6" aria-label="Copy Teal 400 #14B8A6" style="background: #14B8A6; color: #0C2B2E">Teal 400</button><div style="margin-top: 8px; color: #0C2B2E; font-weight: 500">#14B8A6</div><div style="font-size: 12px">Progress, charts, rings</div></div>
+<div><button type="button" class="sw" data-hex="#5EEAD4" aria-label="Copy Mint 300 #5EEAD4" style="background: #5EEAD4; color: #0C2B2E">Mint 300</button><div style="margin-top: 8px; color: #0C2B2E; font-weight: 500">#5EEAD4</div><div style="font-size: 12px">Accents on dark teal only</div></div>
+</div>
+<div style="display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 16px">
+<div><button type="button" class="sw" data-hex="#0B6E6B" aria-label="Copy Teal text #0B6E6B" style="background: #0B6E6B; color: #FFFFFF">Teal text</button><div style="margin-top: 8px; color: #0C2B2E; font-weight: 500">#0B6E6B</div><div style="font-size: 12px">Small teal text, links (6.1:1)</div></div>
+<div><button type="button" class="sw" data-hex="#4A5F62" aria-label="Copy Slate 600 #4A5F62" style="background: #4A5F62; color: #FFFFFF">Slate 600</button><div style="margin-top: 8px; color: #0C2B2E; font-weight: 500">#4A5F62</div><div style="font-size: 12px">Body text</div></div>
+<div><button type="button" class="sw" data-hex="#5B7073" aria-label="Copy Slate 500 #5B7073" style="background: #5B7073; color: #FFFFFF">Slate 500</button><div style="margin-top: 8px; color: #0C2B2E; font-weight: 500">#5B7073</div><div style="font-size: 12px">Labels, captions (5.2:1)</div></div>
+<div><button type="button" class="sw" data-hex="#E2ECEB" aria-label="Copy Line #E2ECEB" style="background: #E2ECEB; color: #0C2B2E">Line</button><div style="margin-top: 8px; color: #0C2B2E; font-weight: 500">#E2ECEB</div><div style="font-size: 12px">Borders, dividers, tracks</div></div>
+<div><button type="button" class="sw" data-hex="#E6F6F4" aria-label="Copy Mint 50 #E6F6F4" style="background: #E6F6F4; color: #0C2B2E">Mint 50</button><div style="margin-top: 8px; color: #0C2B2E; font-weight: 500">#E6F6F4</div><div style="font-size: 12px">Icon tiles, soft panels</div></div>
+<div><button type="button" class="sw" data-hex="#F6F9F9" aria-label="Copy Ground #F6F9F9" style="background: #F6F9F9; color: #0C2B2E; border: 1px solid #E2ECEB">Ground</button><div style="margin-top: 8px; color: #0C2B2E; font-weight: 500">#F6F9F9 / #FFFFFF</div><div style="font-size: 12px">Page / cards</div></div>
+</div>
+</section>
+
+<div style="display: flex; gap: 48px">
+<!-- TYPE -->
+<section style="flex: 1 1 0; min-width: 0">
+<div class="lbl" style="margin-bottom: 8px">02 · Typography · Inter Tight + Inter</div>
+<div class="row"><div class="meta">Display · Inter Tight 500<br>68 / 1.04 · −3.5%</div><div style="font-family: 'Inter Tight', sans-serif; font-weight: 500; font-size: 56px; line-height: 1.04; letter-spacing: -0.035em; color: #0C2B2E">Get <span style="color: #0F9A95">Hired</span></div></div>
+<div class="row"><div class="meta">H2 · Inter Tight 500<br>44 / 1.08 · −3%</div><div style="font-family: 'Inter Tight', sans-serif; font-weight: 500; font-size: 40px; line-height: 1.08; letter-spacing: -0.03em; color: #0C2B2E">Clear Insights</div></div>
+<div class="row"><div class="meta">H3 · Inter Tight 500<br>22 / 1.3</div><div style="font-family: 'Inter Tight', sans-serif; font-weight: 500; font-size: 22px; color: #0C2B2E">01. Live voice interviews</div></div>
+<div class="row"><div class="meta">Body L · Inter 400<br>18 / 1.6</div><div style="font-size: 18px">Rehearse with an AI interviewer.</div></div>
+<div class="row"><div class="meta">Body · Inter 400<br>15 / 1.6</div><div style="font-size: 15px">Concrete edits, not generic advice.</div></div>
+<div class="row" style="border-bottom: 0"><div class="meta">Label · Inter 600<br>12 · caps · +6%</div><div class="lbl">Interview skills</div></div>
+</section>
+
+<!-- COMPONENTS -->
+<section style="flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 20px">
+<div class="lbl">03 · Components</div>
+<div style="display: flex; gap: 12px; flex-wrap: wrap; align-items: center">
+<a href="#" data-app="/signup" class="demo" style="display: inline-flex; align-items: center; gap: 12px; height: 48px; padding: 0 6px 0 20px; border: 0; border-radius: 12px; background: #0A4A4F; color: #FFFFFF; font: 500 15px Inter, sans-serif">Start free<span style="width: 36px; height: 36px; border-radius: 9px; background: #0F9A95; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round"><path d="M7 17L17 7M8 7h9v9"/></svg></span></a>
+<a href="#" data-app="/dashboard/interview" class="demo" style="display: inline-flex; align-items: center; gap: 10px; height: 48px; padding: 0 20px; border: 1px solid #D5E3E2; border-radius: 12px; background: #FFFFFF; color: #0C2B2E; font: 500 15px Inter, sans-serif">Try a mock interview<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="#0F9A95"><path d="M7 4l13 8-13 8z"/></svg></a>
+<div style="display: inline-flex; gap: 6px; padding: 4px; border-radius: 11px; background: #FFFFFF; border: 1px solid #E2ECEB"><span style="height: 30px; padding: 0 12px; border-radius: 8px; background: #0E7C78; color: #FFFFFF; font-size: 13px; font-weight: 500; display: flex; align-items: center">Mock interview</span><span style="height: 30px; padding: 0 12px; display: flex; align-items: center; font-size: 13px; font-weight: 500; color: #0C2B2E">Voice or text</span></div>
+</div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px">
+<div class="card" style="padding: 18px"><div style="font-size: 12px">Average score</div><div style="font-family: 'Inter Tight', sans-serif; font-size: 32px; color: #0C2B2E">7.8<span style="font-size: 15px; color: #5B7073"> /10</span></div><div style="font-size: 12px; color: #0B6E6B">Up from 6.1</div></div>
+<div class="card" style="padding: 18px; display: flex; gap: 14px"><span style="width: 40px; height: 40px; flex-shrink: 0; border-radius: 10px; background: #E6F6F4; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0B6E6B" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/></svg></span><div><div style="font-weight: 600; color: #0C2B2E">Icon row</div><div style="font-size: 13px">Mint tile, teal stroke icon, 2px stroke.</div></div></div>
+</div>
+<div class="card" style="padding: 18px"><div style="display: flex; justify-content: space-between; font-size: 13px"><span>Structure</span><b style="color: #0C2B2E">84%</b></div><div style="height: 6px; border-radius: 3px; background: #E2ECEB; margin-top: 8px"><div style="width: 84%; height: 6px; border-radius: 3px; background: #14B8A6"></div></div></div>
+<div style="display: flex; gap: 32px; font-size: 13px">
+<div><div class="lbl" style="margin-bottom: 10px">Radius</div><div style="display: flex; gap: 10px; align-items: flex-end"><div style="width: 40px; height: 40px; border-radius: 8px; background: #E6F6F4; border: 1px solid #C6E9E5"></div><div style="width: 48px; height: 48px; border-radius: 12px; background: #E6F6F4; border: 1px solid #C6E9E5"></div><div style="width: 56px; height: 56px; border-radius: 16px; background: #E6F6F4; border: 1px solid #C6E9E5"></div><div style="width: 64px; height: 64px; border-radius: 24px; background: #E6F6F4; border: 1px solid #C6E9E5"></div></div><div style="margin-top: 6px">8 pill · 12 button · 16 card · 24 panel</div></div>
+<div><div class="lbl" style="margin-bottom: 10px">Spacing (8pt)</div><div style="display: flex; gap: 6px; align-items: flex-end"><div style="width: 8px; height: 8px; background: #0F9A95"></div><div style="width: 16px; height: 16px; background: #0F9A95"></div><div style="width: 24px; height: 24px; background: #0F9A95"></div><div style="width: 32px; height: 32px; background: #0F9A95"></div><div style="width: 48px; height: 48px; background: #0F9A95"></div><div style="width: 64px; height: 64px; background: #0F9A95"></div></div><div style="margin-top: 6px">Sections 96–112 · cards 16–24</div></div>
+</div>
+</section>
+</div>
+
+<!-- PATTERN -->
+<section style="display: flex; gap: 16px">
+<div style="flex: 1; height: 120px; border-radius: 20px; background: #0E7C78; background-image: repeating-linear-gradient(135deg, rgba(255,255,255,0.05) 0 2px, transparent 2px 22px); display: flex; align-items: center; padding: 0 32px; color: #FFFFFF; font-family: 'Inter Tight', sans-serif; font-size: 22px">Teal band · 135° fine stripe texture</div>
+<div style="flex: 1; height: 120px; border-radius: 20px; background: #0A4A4F; display: flex; align-items: center; padding: 0 32px; color: #FFFFFF; font-family: 'Inter Tight', sans-serif; font-size: 22px">Dark CTA · accent in <span style="color: #5EEAD4; margin-left: 6px">Mint 300</span></div>
+</section>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+<script>
+// Where the demo buttons send people. Use 'http://localhost:3000' while `npm run dev` is running.
+const APP_URL = 'https://strategy-ai-lac.vercel.app';
+document.querySelectorAll('[data-app]').forEach(function (a) { a.href = APP_URL + a.getAttribute('data-app'); });
+
+const toast = document.getElementById('toast');
+let timer;
+function show(msg) {
+  toast.textContent = msg;
+  toast.style.opacity = '1';
+  clearTimeout(timer);
+  timer = setTimeout(function () { toast.style.opacity = '0'; }, 1600);
+}
+function copy(text) {
+  if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text);
+  const t = document.createElement('textarea');
+  t.value = text; document.body.appendChild(t); t.select();
+  document.execCommand('copy'); t.remove();
+  return Promise.resolve();
+}
+document.querySelectorAll('.sw[data-hex]').forEach(function (b) {
+  b.addEventListener('click', function () {
+    const hex = b.getAttribute('data-hex');
+    copy(hex).then(function () { show('Copied ' + hex); }, function () { show(hex); });
+  });
+});
+</script>
+</body>
+</html>

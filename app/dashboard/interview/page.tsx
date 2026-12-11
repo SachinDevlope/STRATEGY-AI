@@ -35,21 +35,23 @@ export default async function InterviewSetupPage() {
       <main className="flex-grow pt-[104px]">
         <section className="px-margin-mobile md:px-margin-desktop max-w-3xl mx-auto py-12 md:py-16 flex flex-col gap-10">
           <div className="flex flex-col gap-3">
-            <h1 className="text-headline-lg-mobile md:text-headline-lg text-on-surface">
+            <h1 className="font-display text-[32px] md:text-[40px] leading-tight tracking-[-0.03em] text-ink">
               AI mock interview
             </h1>
             <p className="text-body-md text-on-surface-variant">
-              One question at a time, calibrated to your level. Answer by typing
-              or out loud — the interviewer follows up when you are vague, then
-              hands you a brutal, honest scorecard.
+              One question at a time, pitched at your level. Answer by typing or out loud.
+              The interviewer follows up when an answer is vague, then gives you an honest
+              scorecard.
             </p>
           </div>
 
           <InterviewSetupForm savedJobDescriptions={options} />
 
           {recent.length > 0 && (
-            <div className="flex flex-col gap-4 border-t border-outline-variant/40 pt-8">
-              <h2 className="text-body-md font-bold text-on-surface">Recent interviews</h2>
+            <section aria-labelledby="recent-interviews" className="flex flex-col gap-4">
+              <h2 id="recent-interviews" className="font-display text-[20px] leading-tight tracking-[-0.01em] text-ink">
+                Recent interviews
+              </h2>
               <ul className="flex flex-col gap-2">
                 {recent.map((item) => {
                   const score = item.scorecard?.overallScore;
@@ -57,29 +59,29 @@ export default async function InterviewSetupPage() {
                     <li key={item._id.toHexString()}>
                       <Link
                         href={`/dashboard/interview/${item._id.toHexString()}`}
-                        className="flex items-center justify-between gap-4 rounded-lg border border-outline-variant/50 p-4 hover:border-primary/50 transition-colors"
+                        className="glass-panel flex items-center justify-between gap-4 rounded-xl p-4 hover:border-mint-line hover:bg-surface-container-low transition-colors"
                       >
                         <span className="flex flex-col gap-1 min-w-0">
-                          <span className="text-body-sm text-on-surface truncate">
+                          <span className="text-body-md font-medium text-ink truncate">
                             {item.setup.role}
-                            {item.setup.company ? ` — ${item.setup.company}` : ""}
+                            {item.setup.company ? ` · ${item.setup.company}` : ""}
                           </span>
-                          <span className="text-body-sm text-on-surface-variant/70 truncate">
+                          <span className="text-body-sm text-on-surface-variant truncate">
                             {TYPE_LABELS[item.setup.type] ?? item.setup.type} ·{" "}
                             {(LEVEL_LABELS[item.setup.level] ?? item.setup.level).split(" (")[0]} ·{" "}
-                            {item.createdAt.toLocaleDateString()}
+                            {item.createdAt.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}
                           </span>
                         </span>
                         {item.status === "completed" && typeof score === "number" ? (
-                          <span className="text-body-md font-bold text-primary shrink-0">
+                          <span className="shrink-0 px-2.5 py-1 rounded-full bg-mint border border-mint-line text-body-sm font-semibold text-primary-container tabular-nums">
                             {Math.round(score)}/100
                           </span>
                         ) : (
-                          <span className="text-body-sm text-on-surface-variant shrink-0 flex items-center gap-1">
+                          <span className="shrink-0 h-9 px-3 rounded-lg bg-primary text-on-primary text-body-sm font-medium flex items-center gap-1.5">
                             <span aria-hidden className="material-symbols-outlined text-[18px]">
-                              play_circle
+                              play_arrow
                             </span>
-                            Resume
+                            Continue
                           </span>
                         )}
                       </Link>
@@ -87,7 +89,7 @@ export default async function InterviewSetupPage() {
                   );
                 })}
               </ul>
-            </div>
+            </section>
           )}
         </section>
       </main>

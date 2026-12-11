@@ -37,7 +37,7 @@ export async function POST(request: Request): Promise<Response> {
     // Groq's per-minute limit: rapid short phrases can hit it.
     if (typeof error === "object" && error !== null && "status" in error && error.status === 429) {
       return Response.json(
-        { error: "Voice is going too fast for the transcriber — pause a moment, or type the rest." },
+        { error: "Too many recordings in a row. Pause for a moment, or type the rest." },
         { status: 429 }
       );
     }

@@ -7,10 +7,11 @@ import CredentialsForm from "@/components/CredentialsForm";
 import GoogleSignInButton from "@/components/GoogleSignInButton";
 import OrDivider from "@/components/OrDivider";
 import { MIN_PASSWORD_LENGTH } from "@/lib/users";
+import { safeCallbackUrl } from "@/lib/safe-redirect";
 import { loginWithPassword } from "./actions";
 
 export const metadata: Metadata = {
-  title: "Log In — Strategy-AI",
+  title: "Log in — Strategy-AI",
 };
 
 const ERRORS: Record<string, string> = {
@@ -20,8 +21,7 @@ const ERRORS: Record<string, string> = {
   OAuthAccountNotLinked:
     "That email is already linked to a different sign-in method.",
   AccessDenied: "Google sign-in was cancelled.",
-  Configuration:
-    "Google sign-in is not configured. Set GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET.",
+  Configuration: "Google sign-in is unavailable right now. Use email and password, or try again later.",
 };
 
 export default async function LoginPage({
@@ -32,18 +32,21 @@ export default async function LoginPage({
   // currentUserId() also rejects a password session that was revoked.
   if (await currentUserId()) redirect("/dashboard");
 
-  const { error, callbackUrl } = await searchParams;
+  const { error, callbackUrl: rawCallback } = await searchParams;
+  const callbackUrl = safeCallbackUrl(rawCallback);
+  const signupHref =
+    callbackUrl === "/dashboard" ? "/signup" : `/signup?callbackUrl=${encodeURIComponent(callbackUrl)}`;
   const message = error ? (ERRORS[error] ?? "Sign-in failed. Try again.") : null;
 
   return (
     <AuthShell
       eyebrow="Welcome back"
       title="Log in to Strategy-AI"
-      subtitle="Pick up right where you left off — your resumes, tailored versions, and interview scorecards are waiting."
+      subtitle="Pick up where you left off: your resumes, analyses and interview scorecards are saved."
       footer={
         <>
           New here?{" "}
-          <Link href="/signup" className="text-primary hover:underline">
+          <Link href={signupHref} className="font-medium text-primary-fixed underline-offset-4 hover:underline">
             Create a free account
           </Link>
         </>
@@ -63,7 +66,7 @@ export default async function LoginPage({
         <CredentialsForm
           mode="login"
           action={loginWithPassword}
-          callbackUrl={callbackUrl ?? "/dashboard"}
+          callbackUrl={callbackUrl}
           minPasswordLength={MIN_PASSWORD_LENGTH}
         />
 
@@ -71,7 +74,7 @@ export default async function LoginPage({
 
         <GoogleSignInButton
           label="Log in with Google"
-          callbackUrl={callbackUrl ?? "/dashboard"}
+          callbackUrl={callbackUrl}
         />
       </div>
     </AuthShell>

@@ -53,7 +53,14 @@ export default function ResumeWizard({
   const dirtyRef = useRef(false);
 
   // Focus on step change so the wizard is keyboard-only from start to finish.
+  // Skipped on first render: autofocus on load hides the intro and pops the
+  // mobile keyboard before the user has read anything.
+  const mountedRef = useRef(false);
   useEffect(() => {
+    if (!mountedRef.current) {
+      mountedRef.current = true;
+      return;
+    }
     textareaRef.current?.focus();
   }, [step]);
 
@@ -98,7 +105,7 @@ export default function ResumeWizard({
     const missing = missingRequired(answers);
     if (missing.length) {
       const first = QUESTIONS.findIndex((q) => q.id === missing[0]);
-      setError("A few answers are still empty — filling them in makes a far better resume.");
+      setError("This question needs an answer before the resume can be built.");
       setStep(first);
       return;
     }
@@ -129,25 +136,13 @@ export default function ResumeWizard({
     <div className="flex flex-col gap-8">
       {isGenerating && (
         <LoadingOverlay
-          node="Builder Node"
-          icon="draft"
+          icon="edit_document"
           heading={tailored ? "Tailoring your resume" : "Writing your resume"}
           message={
             tailored
-              ? "Matching your answers against the job description and rewriting to its vocabulary. This takes up to a minute — keep this tab open."
-              : "Turning your answers into an ATS-friendly resume. This takes up to a minute — keep this tab open."
+              ? "Matching your answers against the job description and rewriting to its vocabulary. This can take up to a minute. Keep this tab open."
+              : "Turning your answers into an ATS-friendly resume. This can take up to a minute. Keep this tab open."
           }
-          status={tailored ? "Tailoring" : "Generating"}
-          meta={[
-            { label: "Version", value: "8.0.29-AI" },
-            { label: "Region", value: "Global AI Hub" },
-            { label: "Type", value: "Document Engine" },
-            {
-              label: "Target",
-              value: tailored ? "Job description" : "General",
-              highlight: true,
-            },
-          ]}
         />
       )}
 
@@ -155,13 +150,13 @@ export default function ResumeWizard({
 
       <div className="flex flex-col gap-4">
         <div className="flex flex-col gap-2">
-          <span className="text-label-caps text-primary uppercase">
+          <span className="text-body-sm font-medium text-primary-fixed">
             Question {step + 1} of {QUESTIONS.length}
           </span>
-          <h2 id="wizard-question" className="text-headline-lg-mobile md:text-headline-lg text-on-surface">
+          <h2 id="wizard-question" className="font-display text-[24px] md:text-[28px] leading-tight tracking-[-0.02em] text-ink">
             {question.title}
           </h2>
-          <p className="text-body-sm text-on-surface-variant">{question.hint}</p>
+          <p id="wizard-hint" className="text-body-sm text-on-surface-variant">{question.hint}</p>
         </div>
 
         <textarea
@@ -170,21 +165,28 @@ export default function ResumeWizard({
           rows={question.rows}
           disabled={isGenerating}
           aria-labelledby="wizard-question"
+          aria-describedby={error ? "wizard-error wizard-hint" : "wizard-hint"}
+          aria-invalid={error ? true : undefined}
           placeholder={question.placeholder}
           onChange={(event) => update(question.id, event.target.value)}
           onKeyDown={onKeyDown}
-          className="w-full bg-surface-container-lowest border border-outline-variant/60 focus:border-primary focus:outline-none rounded-xl p-4 text-body-md text-on-surface placeholder:text-on-surface-variant/40 resize-y transition-colors"
+          className={`w-full bg-white border focus:border-surface-tint focus:outline-none rounded-lg p-4 text-body-md text-on-surface placeholder:text-outline resize-y transition-colors ${
+            error ? "!border-error" : "border-outline-variant"
+          }`}
         />
 
         <div className="flex items-center justify-between gap-4 min-h-[20px]">
-          <span role="status" aria-live="polite" className="text-body-sm text-on-surface-variant">
-            {error ? (
-              <span className="text-error">{error}</span>
-            ) : (
+          {error ? (
+            <p id="wizard-error" role="alert" className="text-body-sm text-error flex items-center gap-1.5">
+              <span aria-hidden className="material-symbols-outlined text-[18px]">error</span>
+              {error}
+            </p>
+          ) : (
+            <span role="status" aria-live="polite" className="text-body-sm text-on-surface-variant">
               <SaveIndicator state={saveState} />
-            )}
-          </span>
-          <span className="text-body-sm text-on-surface-variant/60 hidden md:inline">
+            </span>
+          )}
+          <span className="text-body-sm text-on-surface-variant hidden md:inline">
             Ctrl + Enter to continue
           </span>
         </div>
@@ -204,7 +206,7 @@ export default function ResumeWizard({
           type="button"
           onClick={() => go(step - 1)}
           disabled={step === 0 || isGenerating}
-          className="px-5 py-3 rounded-lg border border-outline-variant/60 text-body-md text-on-surface hover:border-primary/60 disabled:opacity-30 disabled:hover:border-outline-variant/60 transition-colors"
+          className="h-12 px-5 rounded-lg border border-outline-variant bg-white text-body-md font-medium text-ink hover:bg-surface-container disabled:opacity-40 disabled:hover:bg-white disabled:cursor-not-allowed transition-colors"
         >
           Back
         </button>
@@ -213,7 +215,7 @@ export default function ResumeWizard({
           <button
             type="button"
             onClick={() => go(step + 1)}
-            className="px-6 py-3 rounded-lg bg-primary text-on-primary font-semibold text-body-md hover:bg-primary-fixed transition-colors"
+            className="h-12 px-6 rounded-lg bg-primary text-on-primary font-medium btn-glow text-body-md hover:bg-primary-fixed transition-colors"
           >
             Continue
           </button>
@@ -222,7 +224,7 @@ export default function ResumeWizard({
             type="button"
             onClick={generate}
             disabled={isGenerating}
-            className="px-6 py-3 rounded-lg bg-primary text-on-primary font-semibold text-body-md hover:bg-primary-fixed disabled:opacity-60 transition-colors"
+            className="h-12 px-6 rounded-lg bg-primary text-on-primary font-medium btn-glow text-body-md hover:bg-primary-fixed disabled:opacity-60 disabled:cursor-wait transition-colors"
           >
             {isGenerating
               ? tailored
@@ -251,17 +253,17 @@ function JobDescriptionPanel({
   const characters = value.length;
 
   return (
-    <div className="rounded-xl border border-primary/30 bg-primary/[0.04] p-4 md:p-5 flex flex-col gap-3">
-      <div className="flex items-start justify-between gap-4">
+    <div className="rounded-xl border border-mint-line bg-mint p-4 md:p-5 flex flex-col gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
         <div className="flex items-start gap-3">
-          <span aria-hidden className="material-symbols-outlined text-primary text-[20px] leading-none mt-0.5">
-            auto_fix_high
+          <span aria-hidden className="w-10 h-10 shrink-0 rounded-lg bg-white flex items-center justify-center">
+            <span className="material-symbols-outlined text-primary-fixed text-[20px]">auto_fix_high</span>
           </span>
           <div className="flex flex-col gap-1">
-            <h3 className="text-body-md font-semibold text-on-surface">Tailor this to a job (optional)</h3>
+            <h3 className="text-body-md font-medium text-ink">Tailor it to a job (optional)</h3>
             <p className="text-body-sm text-on-surface-variant">
-              Paste the job description and the resume is rewritten in its vocabulary, with the
-              most relevant work first. You also get the keyword read — matched and missing.
+              Paste the job description. The resume is rewritten in its language with your most
+              relevant work first, and you see which keywords are covered and which are missing.
             </p>
           </div>
         </div>
@@ -270,9 +272,9 @@ function JobDescriptionPanel({
           <button
             type="button"
             onClick={() => setOpen(true)}
-            className="shrink-0 px-4 py-2 rounded-lg border border-primary/40 text-body-sm text-primary hover:bg-primary/10 transition-colors"
+            className="shrink-0 h-11 px-4 rounded-lg border border-mint-line bg-white text-body-sm font-medium text-primary-container hover:border-surface-tint transition-colors"
           >
-            Paste JD
+            Add job description
           </button>
         )}
       </div>
@@ -286,17 +288,17 @@ function JobDescriptionPanel({
             maxLength={MAX_JOB_DESCRIPTION}
             aria-label="Job description"
             placeholder={
-              "Paste the full job posting — title, responsibilities, requirements.\nThe more of it you paste, the better the keyword match."
+              "Paste the full job posting: title, responsibilities and requirements.\nThe more you paste, the better the keyword match."
             }
             onChange={(event) => onChange(event.target.value)}
-            className="w-full bg-surface-container-lowest border border-outline-variant/60 focus:border-primary focus:outline-none rounded-xl p-4 text-body-sm text-on-surface placeholder:text-on-surface-variant/40 resize-y transition-colors disabled:opacity-60"
+            className="w-full bg-white border border-outline-variant focus:border-surface-tint focus:outline-none rounded-lg p-4 text-body-sm text-on-surface placeholder:text-outline resize-y transition-colors disabled:opacity-60"
           />
           <div className="flex items-center justify-between gap-4">
-            <span className="text-body-sm text-on-surface-variant/60">
-              Nothing is invented — a requirement your answers do not support is reported as a
+            <span className="text-body-sm text-on-surface-variant">
+              Nothing is invented. A requirement your answers don&rsquo;t support is shown as a
               gap, never written into the resume.
             </span>
-            <span className="text-body-sm text-on-surface-variant/60 shrink-0 tabular-nums">
+            <span className="text-body-sm text-on-surface-variant shrink-0 tabular-nums">
               {characters.toLocaleString()} / {MAX_JOB_DESCRIPTION.toLocaleString()}
             </span>
           </div>
@@ -308,7 +310,7 @@ function JobDescriptionPanel({
 
 function SaveIndicator({ state }: { state: SaveState }) {
   if (state === "saving") return <>Saving…</>;
-  if (state === "saved") return <>Draft saved — you can close this and come back.</>;
+  if (state === "saved") return <>Draft saved. You can close this and come back later.</>;
   if (state === "error") return <span className="text-error">Could not save the draft.</span>;
   return null;
 }
@@ -331,18 +333,18 @@ function Progress({
             {/* Tall hit area, thin visible bar. */}
             <button
               type="button"
-              aria-label={`Step ${index + 1}: ${question.title}`}
+              aria-label={`Question ${index + 1}: ${question.title}, ${answered ? "answered" : "not answered"}`}
               aria-current={index === step ? "step" : undefined}
               onClick={() => onJump(index)}
-              className="w-full py-2 group"
+              className="w-full h-11 flex items-center group"
             >
               <span
-                className={`block h-1.5 rounded-full transition-colors ${
+                className={`block w-full h-1.5 rounded-full transition-colors ${
                   index === step
-                    ? "bg-primary"
+                    ? "bg-primary-container"
                     : answered
-                      ? "bg-primary/40 group-hover:bg-primary/60"
-                      : "bg-outline-variant/40 group-hover:bg-outline-variant/70"
+                      ? "bg-surface-tint group-hover:bg-primary-fixed"
+                      : "bg-outline-variant group-hover:bg-outline"
                 }`}
               />
             </button>
@@ -357,14 +359,14 @@ function Done({ resumeId, tailoring }: { resumeId: string; tailoring: Tailoring 
   return (
     <div className="flex flex-col gap-6 items-start">
       <div className="flex flex-col gap-2">
-        <span className="text-label-caps text-primary uppercase">Ready</span>
-        <h2 className="text-headline-lg-mobile md:text-headline-lg text-on-surface">
-          {tailoring ? "Your tailored resume is built." : "Your resume is built."}
+        <span className="text-body-sm font-medium text-primary-fixed">Done</span>
+        <h2 className="font-display text-[28px] md:text-[32px] leading-tight tracking-[-0.03em] text-ink">
+          {tailoring ? "Your tailored resume is ready" : "Your resume is ready"}
         </h2>
         <p className="text-body-md text-on-surface-variant">
           {tailoring
-            ? "One A4 page, ATS-safe, written against the job description you pasted."
-            : "One A4 page, ATS-safe, no columns or graphics for a parser to choke on."}
+            ? "One A4 page, ATS-friendly, written for the job description you pasted."
+            : "One A4 page, ATS-friendly, with no columns or graphics to trip up a parser."}
         </p>
       </div>
 
@@ -375,19 +377,21 @@ function Done({ resumeId, tailoring }: { resumeId: string; tailoring: Tailoring 
           href={`/api/resume/${resumeId}/pdf`}
           target="_blank"
           rel="noreferrer"
-          className="px-6 py-3 rounded-lg bg-primary text-on-primary font-semibold text-body-md hover:bg-primary-fixed transition-colors"
+          className="h-12 inline-flex items-center gap-2 px-6 rounded-lg bg-primary text-on-primary font-medium btn-glow text-body-md hover:bg-primary-fixed transition-colors"
         >
           View PDF
+          <span className="sr-only"> (opens in a new tab)</span>
         </a>
         <a
           href={`/api/resume/${resumeId}/pdf?download=1`}
-          className="px-6 py-3 rounded-lg border border-outline-variant/60 text-body-md text-on-surface hover:border-primary/60 transition-colors"
+          className="h-12 inline-flex items-center gap-2 px-6 rounded-lg border border-outline-variant bg-white text-body-md font-medium text-ink hover:bg-surface-container transition-colors"
         >
+          <span aria-hidden className="material-symbols-outlined text-[20px]">download</span>
           Download
         </a>
         <Link
           href="/dashboard"
-          className="px-6 py-3 rounded-lg text-body-md text-on-surface-variant hover:text-on-surface transition-colors"
+          className="h-12 inline-flex items-center px-4 rounded-lg text-body-md font-medium text-primary-fixed hover:bg-surface-container transition-colors"
         >
           Back to dashboard
         </Link>
@@ -404,36 +408,36 @@ function KeywordReport({ tailoring }: { tailoring: Tailoring }) {
   const percent = Math.round((tailoring.matched.length / total) * 100);
 
   return (
-    <div className="w-full rounded-xl border border-outline-variant/60 bg-surface-container-lowest p-5 flex flex-col gap-5">
+    <div className="w-full glass-panel rounded-xl p-5 md:p-6 flex flex-col gap-5">
       <div className="flex items-baseline justify-between gap-4">
-        <h3 className="text-body-md font-semibold text-on-surface">Keyword match</h3>
-        <span className="text-body-md font-semibold text-primary tabular-nums">
+        <h3 className="text-body-md font-medium text-ink">Keyword match</h3>
+        <span className="text-body-md font-semibold text-primary-container tabular-nums">
           {percent}%
-          <span className="text-body-sm text-on-surface-variant/60">
+          <span className="text-body-sm text-on-surface-variant">
             {" "}
             ({tailoring.matched.length} of {total})
           </span>
         </span>
       </div>
 
-      <div className="h-1.5 rounded-full bg-outline-variant/40 overflow-hidden">
-        <div className="h-full bg-primary rounded-full" style={{ width: `${percent}%` }} />
+      <div className="h-2 rounded-full bg-mint overflow-hidden" aria-hidden>
+        <div className="h-full bg-surface-tint rounded-full" style={{ width: `${percent}%` }} />
       </div>
 
       {tailoring.matched.length > 0 && (
         <KeywordList
           title="Covered in your resume"
           items={tailoring.matched}
-          className="border-primary/30 text-primary bg-primary/10"
+          className="border-mint-line text-primary-container bg-mint"
         />
       )}
 
       {tailoring.missing.length > 0 && (
         <KeywordList
           title="Not backed by your answers"
-          hint="Left out on purpose. Add real experience for any of these and rebuild — do not claim them."
+          hint="Left out on purpose. If you have real experience with any of these, add it to your answers and rebuild."
           items={tailoring.missing}
-          className="border-outline-variant/60 text-on-surface-variant"
+          className="border-outline-variant text-on-surface-variant bg-white"
         />
       )}
     </div>
@@ -453,8 +457,8 @@ function KeywordList({
 }) {
   return (
     <div className="flex flex-col gap-2">
-      <span className="text-label-caps text-on-surface-variant uppercase">{title}</span>
-      {hint && <p className="text-body-sm text-on-surface-variant/60">{hint}</p>}
+      <h4 className="text-body-sm font-medium text-ink">{title}</h4>
+      {hint && <p className="text-body-sm text-on-surface-variant">{hint}</p>}
       <ul className="flex flex-wrap gap-2">
         {items.map((item, i) => (
           <li

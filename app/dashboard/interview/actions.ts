@@ -88,7 +88,7 @@ export async function answerInterviewAction(
     if (!content) throw new UserError("Type or say an answer first.");
     if (content.length > MAX_ANSWER_CHARS) {
       throw new UserError(
-        `Keep answers under ${MAX_ANSWER_CHARS.toLocaleString("en-US")} characters — a real interviewer would have stopped you by now.`
+        `Keep answers under ${MAX_ANSWER_CHARS.toLocaleString("en-US")} characters. A real interviewer would have stopped you by now.`
       );
     }
 
@@ -101,7 +101,7 @@ export async function answerInterviewAction(
       throw new UserError("Your last answer is still being processed. Reload the page.");
     }
     if (last.kind === "closing") {
-      throw new UserError("The interview is over — get your scorecard.");
+      throw new UserError("The interview is over. Get your scorecard to see how you did.");
     }
 
     await limitInterview(userId);
@@ -109,7 +109,7 @@ export async function answerInterviewAction(
     const candidate: InterviewMessage = { role: "candidate", content, at: new Date() };
     const transcript = [...interview.messages, candidate];
     if (!allowedNextKinds(transcript, interview.setup.questionCount).length) {
-      throw new UserError("The interview is over — get your scorecard.");
+      throw new UserError("The interview is over. Get your scorecard to see how you did.");
     }
 
     // Saved together after the reply exists, so a failed reply can just be resent.

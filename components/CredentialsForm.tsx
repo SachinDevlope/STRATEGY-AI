@@ -5,9 +5,9 @@ import { useFormStatus } from "react-dom";
 import type { CredentialsFormState } from "@/app/login/actions";
 
 const INPUT_CLASS =
-  "w-full bg-surface-container-lowest border border-outline-variant/60 focus:border-primary focus:outline-none rounded-xl px-4 py-3 text-body-md text-on-surface placeholder:text-on-surface-variant/40 transition-colors";
+  "w-full bg-surface-container-lowest border border-outline-variant focus:border-surface-tint focus:outline-none rounded-lg px-4 h-12 text-body-md text-on-surface placeholder:text-outline transition-colors";
 
-const LABEL_CLASS = "text-label-md text-on-surface-variant";
+const LABEL_CLASS = "text-body-sm font-medium text-ink";
 
 /** Separate component so useFormStatus reads the enclosing form's pending state. */
 function SubmitButton({ label }: { label: string }) {
@@ -16,7 +16,7 @@ function SubmitButton({ label }: { label: string }) {
     <button
       type="submit"
       disabled={pending}
-      className="w-full bg-primary hover:bg-primary-fixed disabled:opacity-50 text-on-primary font-semibold py-3.5 px-6 rounded-lg transition-colors"
+      className="w-full h-12 bg-primary hover:bg-primary-fixed disabled:opacity-60 disabled:cursor-wait text-on-primary font-medium btn-glow px-6 rounded-lg transition-colors"
     >
       {pending ? "Please wait…" : label}
     </button>
@@ -63,13 +63,13 @@ export default function CredentialsForm({
             type="text"
             autoComplete="name"
             required
-            placeholder="Aditya Sharma"
+            placeholder="Your full name"
             className={INPUT_CLASS}
           />
         </div>
-      ) : (
-        <input type="hidden" name="callbackUrl" value={callbackUrl ?? "/dashboard"} />
-      )}
+      ) : null}
+
+      <input type="hidden" name="callbackUrl" value={callbackUrl ?? "/dashboard"} />
 
       <div className="flex flex-col gap-1.5">
         <label htmlFor="email" className={LABEL_CLASS}>
