@@ -29,7 +29,7 @@ describe("nextReset", () => {
 
 describe("limits and messages", () => {
   it("free limits match the published plan", () => {
-    expect(DAILY_LIMITS.free).toEqual({ resume: 1, analysis: 1, interview: 2, star: 5 });
+    expect(DAILY_LIMITS.free).toEqual({ resume: 2, analysis: 3, interview: 2, star: 5 });
   });
 
   it("Pro is never lower than free", () => {

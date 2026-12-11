@@ -197,8 +197,8 @@ saved in `job_descriptions` so you can reuse them.
 
   | Per day | Free | Pro |
   | --- | --- | --- |
-  | Resumes | 1 | 10 |
-  | Resume analyses | 1 | 20 |
+  | Resumes | 2 | 10 |
+  | Resume analyses | 3 | 20 |
   | Mock interviews | 2 | 20 |
   | STAR stories | 5 | 50 |
 

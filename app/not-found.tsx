@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { IconTile } from "@/components/landing/ui";
 
-// Needed: the default 404 fails to build with a root loading.tsx.
+// Custom 404 in the site's own style.
 export default function NotFound() {
   return (
     <main className="flex-grow flex items-center justify-center px-margin-mobile md:px-margin-desktop py-24">

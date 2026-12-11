@@ -81,15 +81,17 @@ describe("runAiTask", () => {
       })
     ).rejects.toThrow("model failed");
 
-    // The failure didn't use up the free plan's single resume.
-    await expect(
-      runAiTask({ userId: "u1", feature: "resume", quota: "resume" }, async () => "ok")
-    ).resolves.toBe("ok");
+    // The failure used none of the free plan's 2 resumes: both still work.
+    for (const attempt of ["first", "second"]) {
+      await expect(
+        runAiTask({ userId: "u1", feature: "resume", quota: "resume" }, async () => attempt)
+      ).resolves.toBe(attempt);
+    }
 
-    // Now it's used up.
+    // Now they're used up.
     await expect(
       runAiTask({ userId: "u1", feature: "resume", quota: "resume" }, async () => "again")
-    ).rejects.toThrow(/today's 1 resume/);
+    ).rejects.toThrow(/today's 2 resumes/);
   });
 
   it("refuses a second run of the same tool while the first is still going", async () => {
