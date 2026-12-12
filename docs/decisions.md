@@ -2,6 +2,15 @@
 
 One entry per lasting decision: what we chose, why, and what we gave up. Newest first.
 
+## 2026-12-11: Free plan raised to 2 resumes and 3 analyses a day
+
+- **Chosen:** free limits of 2 resumes, 3 resume analyses, 2 mock interviews and
+  5 STAR stories a day (was 1, 1, 2, 5).
+- **Why:** the resume loop is analyse, fix, analyse again. With 1 analysis a day
+  the second check had to wait until tomorrow, and one typo used up the day's
+  resume. The global AI budget still caps total cost.
+- **Gave up:** a little more AI spend per free user.
+
 ## 2026-12-11: Free plan with daily limits; Pro on a waitlist
 
 - **Chosen:** free plan with daily limits (1 resume, 1 analysis, 2 mock interviews,

@@ -20,7 +20,8 @@ export const FEATURE_NAMES: Record<Feature, { one: string; many: string; href: s
 
 /** Uses per day. A day starts at midnight India time. */
 export const DAILY_LIMITS: Record<Plan, Record<Feature, number>> = {
-  free: { resume: 1, analysis: 1, interview: 2, star: 5 },
+  // Enough to fix a resume and check it again the same day.
+  free: { resume: 2, analysis: 3, interview: 2, star: 5 },
   pro: { resume: 10, analysis: 20, interview: 20, star: 50 },
 };
 

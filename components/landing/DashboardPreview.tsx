@@ -16,7 +16,7 @@ const RECENT = ["Product Analyst · Fintech", "Data Scientist · E-commerce", "P
 const STATS = [
   { label: "Resumes built", value: "6", note: "2 tailored this week" },
   { label: "Mock interviews", value: "14", note: "Last: yesterday" },
-  { label: "Average score", value: "7.8", unit: "/10", note: "Up from 6.1" },
+  { label: "Average score", value: "78", unit: "/100", note: "Up from 61" },
   { label: "JD match", value: "82%", note: "Product Analyst role" },
 ];
 
